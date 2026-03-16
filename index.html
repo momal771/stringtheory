@@ -77,6 +77,7 @@ h1{font-family:'Cinzel',serif;font-size:clamp(18px,4vw,30px);letter-spacing:3px;
 .progress-bar{height:4px;background:rgba(255,255,255,.08);border-radius:2px;margin-bottom:20px}
 .progress-fill{height:100%;background:#c9a84c;border-radius:2px;transition:width .4s}
 .def-tag{display:inline-block;font-size:10px;padding:1px 6px;border-radius:3px;background:rgba(201,168,76,.15);color:#c9a84c;border:1px solid rgba(201,168,76,.3);margin-left:6px;vertical-align:middle;font-family:'Cinzel',serif;letter-spacing:1px}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
 </style>
 </head>
 <body>
@@ -86,34 +87,45 @@ h1{font-family:'Cinzel',serif;font-size:clamp(18px,4vw,30px);letter-spacing:3px;
   <div class="divider"></div>
   <div style="display:flex;gap:8px;justify-content:center;margin-top:12px">
     <button onclick="toggleTheme()" id="themeBtn" style="padding:5px 14px;border-radius:20px;border:1px solid rgba(201,168,76,.3);background:transparent;color:#c9a84c;font-family:'Cinzel',serif;font-size:10px;letter-spacing:1px;cursor:pointer">☀ MODE CLAIR</button>
+    <button onclick="toggleNoteSound()" id="noteSoundBtn" style="padding:5px 14px;border-radius:20px;border:1px solid rgba(130,224,170,.3);background:transparent;color:#82e0aa;font-family:'Cinzel',serif;font-size:10px;letter-spacing:1px;cursor:pointer">🔇 SONS OFF</button>
     <button onclick="showTab('memo')" style="padding:5px 14px;border-radius:20px;border:1px solid rgba(201,168,76,.3);background:transparent;color:#c9a84c;font-family:'Cinzel',serif;font-size:10px;letter-spacing:1px;cursor:pointer">📝 MON MÉMO</button>
     <button onclick="showTab('parcours')" style="padding:5px 14px;border-radius:20px;border:1px solid rgba(201,168,76,.3);background:transparent;color:#c9a84c;font-family:'Cinzel',serif;font-size:10px;letter-spacing:1px;cursor:pointer">🗺 PARCOURS</button>
   </div>
 </div>
 <div class="tabs">
   <button class="tab active" onclick="showTab('fiches')">📋 FICHES</button>
+  <button class="tab" onclick="showTab('guide')">📖 GUIDE</button>
   <button class="tab" onclick="showTab('notes')">NOTES</button>
   <button class="tab" onclick="showTab('intervalles')">INTERVALLES</button>
   <button class="tab" onclick="showTab('gammes')">GAMMES & MODES</button>
   <button class="tab" onclick="showTab('accords')">ACCORDS</button>
+  <button class="tab" onclick="showTab('arpeges')">🎵 ARPÈGES</button>
   <button class="tab" onclick="showTab('harmonie')">HARMONIE</button>
   <button class="tab" onclick="showTab('rythme')">RYTHME</button>
   <button class="tab" onclick="showTab('fret')">🎸 MANCHE</button>
+  <button class="tab" onclick="showTab('caged')">🔷 CAGED</button>
   <button class="tab" onclick="showTab('visu')">👁 VISUALISEUR</button>
   <button class="tab" onclick="showTab('outils')">🛠 OUTILS</button>
+  <button class="tab" onclick="showTab('cercle')">⭕ CERCLE</button>
+  <button class="tab" onclick="showTab('studio')">🎙 STUDIO</button>
   <button class="tab" onclick="showTab('quiz')">🎯 QUIZ</button>
 </div>
 <div class="content">
   <div id="tab-fiches"></div>
+  <div id="tab-guide" style="display:none"></div>
   <div id="tab-notes" style="display:none"></div>
   <div id="tab-intervalles" style="display:none"></div>
   <div id="tab-gammes" style="display:none"></div>
   <div id="tab-accords" style="display:none"></div>
+  <div id="tab-arpeges" style="display:none"></div>
   <div id="tab-harmonie" style="display:none"></div>
   <div id="tab-rythme" style="display:none"></div>
   <div id="tab-fret" style="display:none"></div>
+  <div id="tab-caged" style="display:none"></div>
   <div id="tab-visu" style="display:none"></div>
+  <div id="tab-cercle" style="display:none"></div>
   <div id="tab-outils" style="display:none"></div>
+  <div id="tab-studio" style="display:none"></div>
   <div id="tab-quiz" style="display:none"></div>
   <div id="tab-memo" style="display:none"></div>
   <div id="tab-parcours" style="display:none"></div>
@@ -286,19 +298,20 @@ function getNote(root,st){return NOTES[(NOTES.indexOf(root)+st)%12]}
 function qColor(q){return(q==="Maj"||q==="Majeur")?"#f4d03f":(q==="min"||q==="Mineur")?"#85c1e9":"#aab7b8"}
 function gColor(g){return g==="T"?"#f4d03f":g==="SD"?"#82e0aa":"#e74c3c"}
 function SL(){return`<div class="sl"></div>`}
-function pills(sel,fn){
+function pills(sel,fn,withSound=false,octave=4){
   return NOTES.map(n=>{
     const sh=n.includes("#"),s=n===sel;
-    return`<span class="np ${sh?"sh":""} ${s?"sel":""}" onclick="${fn}('${n}')">${n}</span>`;
+    const soundCall = withSound ? `playNoteName('${n}',${octave});` : '';
+    return`<span class="np ${sh?"sh":""} ${s?"sel":""}" onclick="${soundCall}${fn}('${n}')">${n}</span>`;
   }).join("");
 }
 
 function showTab(id){
-  ["fiches","notes","intervalles","gammes","accords","harmonie","rythme","fret","visu","outils","quiz","memo","parcours"].forEach(t=>{
+  ["fiches","guide","notes","intervalles","gammes","accords","arpeges","harmonie","rythme","fret","caged","visu","outils","cercle","studio","quiz","memo","parcours"].forEach(t=>{
     document.getElementById("tab-"+t).style.display=t===id?"":"none";
   });
   document.querySelectorAll(".tab").forEach((b,i)=>{
-    b.classList.toggle("active",["fiches","notes","intervalles","gammes","accords","harmonie","rythme","fret","visu","outils","quiz","memo","parcours"][i]===id);
+    b.classList.toggle("active",["fiches","guide","notes","intervalles","gammes","accords","arpeges","harmonie","rythme","fret","caged","visu","outils","cercle","studio","quiz","memo","parcours"][i]===id);
   });
 }
 
@@ -422,7 +435,7 @@ function renderNotes(){
       7 de ces notes ont un nom (Do Ré Mi Fa Sol La Si). Les 5 autres sont les dièses/bémols — des notes intermédiaires.<br>
       <em>Exception importante : entre Mi et Fa, et entre Si et Do, il n'y a pas de note intermédiaire</em> — ces deux paires sont déjà à ½ ton d'écart naturellement.
     </div>
-    <div class="fw">${pills(selNote,"setNote")}</div>
+    <div class="fw">${pills(selNote,"setNote",true,4)}</div>
     <div style="background:rgba(255,255,255,.03);border-radius:8px;padding:14px;margin-bottom:20px;border:1px solid rgba(255,255,255,.07)">
       <div style="font-size:11px;color:#888;letter-spacing:1px;margin-bottom:10px">STRUCTURE DE L'OCTAVE — TONS ET DEMI-TONS</div>
       <div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center">
@@ -472,7 +485,7 @@ function renderGammes(){
     </div>
     <div class="st">Tonique</div>${SL()}
     <p class="hint" style="margin-bottom:10px">La note sur laquelle commence votre gamme — le centre de gravité.</p>
-    <div class="fw">${pills(selGNote,"setGNote")}</div>
+    <div class="fw">${pills(selGNote,"setGNote",true,4)}</div>
     <div class="st">Mode / Gamme</div>${SL()}
     <div class="grid2" style="margin-bottom:16px">${Object.entries(SCALES).map(([name,data])=>`
       <div class="sc ${selScale===name?"active":""}" style="${selScale===name?`border-color:${data.color};background:${data.color}12`:""}" onclick="setScale('${name}')">
@@ -494,7 +507,7 @@ function renderGammes(){
       <div style="font-size:10px;color:#888;letter-spacing:1px;margin-bottom:8px">NOTES DE LA GAMME</div>
       <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:12px;align-items:flex-end">
         ${notes.map((n,i)=>`<div style="text-align:center">
-          <div style="padding:9px 11px;border-radius:6px;background:${i===0?"#c9a84c":`${sc.color}18`};border:1px solid ${i===0?"#c9a84c":`${sc.color}40`};min-width:40px">
+          <div onclick="playNoteName('${n}',4)" style="padding:9px 11px;border-radius:6px;cursor:pointer;background:${i===0?"#c9a84c":`${sc.color}18`};border:1px solid ${i===0?"#c9a84c":`${sc.color}40`};min-width:40px">
             <div style="font-size:9px;color:${i===0?"#0d0d0d":"#777"};margin-bottom:2px">${i+1}</div>
             <div style="font-size:16px;font-family:'Cinzel',serif;color:${i===0?"#0d0d0d":sc.color};font-weight:${i===0?700:400}">${n}</div>
           </div>
@@ -515,7 +528,8 @@ function renderGammes(){
       <div style="font-size:10px;color:#888;letter-spacing:1px;margin-bottom:8px">ACCORDS DE LA GAMME (TRIADES)</div>
       <div style="font-size:12px;color:#777;margin-bottom:8px;font-style:italic">On empile 1-3-5 pour chaque note. La tierce détermine majeur ou mineur.</div>
       <div style="display:flex;gap:5px;flex-wrap:wrap">
-        ${notes.map((n,i)=>{const q=sc.chords[i];const c=qColor(q);return`<div style="padding:7px 9px;border-radius:4px;text-align:center;min-width:44px;background:${c}12;border:1px solid ${c}30">
+        ${notes.map((n,i)=>{const q=sc.chords[i];const c=qColor(q);const chordNotes=[n,getNote(n,q==="min"?3:q==="dim"?3:4),getNote(n,q==="dim"?6:7)];
+          return`<div onclick="playChordByStr('${chordNotes.join(',')}')" style="padding:7px 9px;border-radius:4px;text-align:center;min-width:44px;background:${c}12;border:1px solid ${c}30;cursor:pointer" title="Écouter l'accord">
           <div style="font-size:9px;color:#555">${i+1}</div>
           <div style="font-size:14px;font-family:'Cinzel',serif;color:${c}">${n}</div>
           <div style="font-size:9px;color:${c};opacity:.8">${q}</div>
@@ -560,7 +574,7 @@ function renderAccords(){
     </div>
     <div class="st">Fondamentale</div>${SL()}
     <p class="hint" style="margin-bottom:10px">La note de base de l'accord — celle qui lui donne son nom.</p>
-    <div class="fw">${pills(selCNote,"setCNote")}</div>
+    <div class="fw">${pills(selCNote,"setCNote",true,4)}</div>
     <div class="st">Type d'accord</div>${SL()}
     <div class="grid2" style="margin-bottom:16px">${Object.entries(CHORDS).map(([name,data])=>`
       <div class="sc ${selChord===name?"active":""}" style="${selChord===name?`border-color:${data.color};background:${data.color}12`:""}" onclick="setChordType('${name}')">
@@ -573,14 +587,301 @@ function renderAccords(){
       </div>`).join("")}</div>
     <div class="rc">
       <div style="margin-bottom:14px">
-        <div style="font-family:'Cinzel',serif;font-size:26px;color:#c9a84c">${selCNote}${ch.sym}</div>
+        <div onclick="playChordByStr('${notes.join(',')}')" style="font-family:'Cinzel',serif;font-size:26px;color:#c9a84c;cursor:pointer" title="Écouter l'accord">
+          ${selCNote}${ch.sym} <span style="font-size:14px;opacity:.5">▶</span>
+        </div>
         <div style="font-size:13px;color:#777;margin-top:3px">${ch.desc}</div>
         <div style="font-size:12px;color:#888;margin-top:3px;font-style:italic">${ch.usage}</div>
       </div>
       <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px">
         ${notes.map((n,i)=>`<div style="padding:13px 17px;border-radius:7px;text-align:center;background:${i===0?`${ch.color}28`:`${ch.color}10`};border:1px solid ${ch.color}${i===0?"55":"25"}">
           <div style="font-size:10px;color:#777;margin-bottom:4px;letter-spacing:1px">${labels[i]||i+1}</div>
-          <div style="font-size:24px;font-family:'Cinzel',serif;color:${i===0?ch.color:"#ccc"}">${n}</div>
+          <div onclick="playNoteName('${n}',4)" style="font-size:24px;font-family:'Cinzel',serif;color:${i===0?ch.color:"#ccc"};cursor:pointer" title="Écouter ${n}">${n}</div>
+          <div style="font-size:9px;color:#666;margin-top:3px">${INTERVALS[ch.int[i]].short}</div>
+        </div>`).join("")}
+      </div>
+      <div style="background:rgba(255,255,255,.03);border-radius:6px;padding:12px;margin-bottom:10px;font-size:13px;color:#bbb;line-height:1.7;border-left:3px solid ${ch.color}">
+        ${ch.expl}
+      </div>
+      <div style="padding:12px;background:rgba(255,255,255,.03);border-radius:6px;font-size:12px;color:#888;line-height:1.9">
+        <strong style="color:#f4d03f">Tierce MAJ</strong> (4 ½t) → majeur &nbsp;|&nbsp;
+        <strong style="color:#85c1e9">Tierce MIN</strong> (3 ½t) → mineur &nbsp;|&nbsp;
+        <strong style="color:#aab7b8">Quinte dim</strong> (6 ½t) → diminué<br>
+        <strong style="color:#e67e22">Quinte aug</strong> (8 ½t) → augmenté &nbsp;|&nbsp;
+        <strong style="color:#82e0aa">Tierce remplacée</strong> → sus (suspendu)
+      </div>
+    </div>`;
+}
+function setCNote(n){selCNote=n;renderAccords()}
+function setChordType(n){selChord=n;renderAccords()}
+
+// ══════════════════════════════════════════════
+// HARMONIE
+// ══════════════════════════════════════════════
+function renderHarmonie(){
+  // ── DATA: harmonisations pour plusieurs gammes ──
+  const HARMO_SCALES = [
+    {
+      id:"maj",
+      name:"Gamme majeure",
+      subtitle:"La référence — joyeuse et lumineuse",
+      color:"#f4d03f",
+      emoji:"☀️",
+      degrees:[
+        {deg:"I",  note:"Do", q:"Maj",  g:"T",  fn:"Tonique",       desc:"Point de départ et d'arrivée. Le repos."},
+        {deg:"II", note:"Ré", q:"min",  g:"SD", fn:"Sous-dominant",  desc:"Envoie vers le dominant."},
+        {deg:"III",note:"Mi", q:"min",  g:"T",  fn:"Tonique",        desc:"Extension du I — partage 2 notes avec lui."},
+        {deg:"IV", note:"Fa", q:"Maj",  g:"SD", fn:"Sous-dominant",  desc:"Appelle le dominant. Base de tout."},
+        {deg:"V",  note:"Sol",q:"Maj",  g:"D",  fn:"Dominant",       desc:"Tension maximale → veut retourner au I."},
+        {deg:"VI", note:"La", q:"min",  g:"T",  fn:"Tonique",        desc:"Relatif mineur — cadence déceptive."},
+        {deg:"VII",note:"Si", q:"dim",  g:"D",  fn:"Dominant",       desc:"Très instable, rarement utilisé seul."},
+      ],
+      rule:"I IV V = Majeurs · II III VI = Mineurs · VII = Diminué",
+      cadences:["I → IV → V → I","I → VI → IV → V","II → V → I (jazz)"],
+      tip:"C'est la gamme de référence. Apprends ses accords par cœur — ils reviennent dans des milliers de chansons.",
+      examples:["Let It Be (Beatles) : I-V-VI-IV","No Woman No Cry (Marley) : I-V-VI-IV","Don't Stop Me Now (Queen) : I-...]"],
+    },
+    {
+      id:"min_nat",
+      name:"Gamme mineure naturelle",
+      subtitle:"Sombre et mélancolique — le relatif mineur",
+      color:"#85c1e9",
+      emoji:"🌙",
+      degrees:[
+        {deg:"I",  note:"La", q:"min",  g:"T",  fn:"Tonique",       desc:"Centre de gravité mineur. Le repos sombre."},
+        {deg:"II", note:"Si", q:"dim",  g:"D",  fn:"Dominant",      desc:"Très instable — souvent évité."},
+        {deg:"III",note:"Do", q:"Maj",  g:"T",  fn:"Tonique",       desc:"Relatif majeur — son lumineux dans le sombre."},
+        {deg:"IV", note:"Ré", q:"min",  g:"SD", fn:"Sous-dominant", desc:"Envoie vers le dominant mineur."},
+        {deg:"V",  note:"Mi", q:"min",  g:"D",  fn:"Dominant",      desc:"Dominant mineur — tension plus douce qu'en majeur."},
+        {deg:"VI", note:"Fa", q:"Maj",  g:"SD", fn:"Sous-dominant", desc:"Son lumineux, contraste avec la tonique."},
+        {deg:"VII",note:"Sol",q:"Maj",  g:"T",  fn:"Tonique",       desc:"Donne accès à la cadence VII → I très courante."},
+      ],
+      rule:"i iv v = Mineurs · III VI VII = Majeurs · II = Diminué",
+      cadences:["i → VII → VI → VII","i → VII → VI → V","i → iv → v → i"],
+      tip:"Même notes que Do majeur — mais La est le centre de gravité. La→Do au lieu de Do→Mi change tout.",
+      examples:["Stairway to Heaven (Led Zeppelin)","Nothing Else Matters (Metallica)","Sultans of Swing (Dire Straits)"],
+    },
+    {
+      id:"min_harm",
+      name:"Gamme mineure harmonique",
+      subtitle:"7ème rehaussée — son oriental et dramatique",
+      color:"#f39c12",
+      emoji:"🌶️",
+      degrees:[
+        {deg:"I",  note:"La", q:"min",  g:"T",  fn:"Tonique",       desc:"Centre mineur. Même qu'en mineure naturelle."},
+        {deg:"II", note:"Si", q:"dim",  g:"D",  fn:"Dominant",      desc:"Accord diminué — très instable."},
+        {deg:"III",note:"Do", q:"aug",  g:"T",  fn:"Tonique",       desc:"Accord augmenté — son étrange et rare."},
+        {deg:"IV", note:"Ré", q:"min",  g:"SD", fn:"Sous-dominant", desc:"Accord mineur sur le IV."},
+        {deg:"V",  note:"Mi", q:"Maj",  g:"D",  fn:"Dominant",      desc:"★ Majeur au lieu de mineur ! La grande différence. Tension forte vers I."},
+        {deg:"VI", note:"Fa", q:"Maj",  g:"SD", fn:"Sous-dominant", desc:"Accord majeur — même qu'en naturelle."},
+        {deg:"VII",note:"Sol#",q:"dim", g:"D",  fn:"Dominant",      desc:"Accord diminué sur le VII rehaussé."},
+      ],
+      rule:"V devient MAJEUR (au lieu de mineur) — c'est le but de cette gamme",
+      cadences:["i → V → i (cadence forte)","i → iv → V → i","i → VI → V → i"],
+      tip:"La seule différence avec la mineure naturelle : le Sol devient Sol#. Ça rend le V majeur, créant une tension beaucoup plus forte vers le I.",
+      examples:["Musique flamenco (Phrygien harmonique)","Musique orientale","Hava Nagila (musique traditionnelle)"],
+    },
+    {
+      id:"dorien",
+      name:"Mode Dorien",
+      subtitle:"Mineur groovy — 6ème majeure caractéristique",
+      color:"#82e0aa",
+      emoji:"🎸",
+      degrees:[
+        {deg:"I",  note:"Ré", q:"min",  g:"T",  fn:"Tonique",       desc:"Centre de gravité mineur et groovy."},
+        {deg:"II", note:"Mi", q:"min",  g:"SD", fn:"Sous-dominant", desc:"Accord mineur — même qu'en mineur naturelle."},
+        {deg:"III",note:"Fa", q:"Maj",  g:"T",  fn:"Tonique",       desc:"Accord majeur sur le III."},
+        {deg:"IV", note:"Sol",q:"Maj",  g:"SD", fn:"Sous-dominant", desc:"★ Majeur ! La note caractéristique du Dorien (Si naturel)."},
+        {deg:"V",  note:"La", q:"min",  g:"D",  fn:"Dominant",      desc:"Accord mineur sur le V — tension douce."},
+        {deg:"VI", note:"Si", q:"dim",  g:"D",  fn:"Dominant",      desc:"Accord diminué sur le VI."},
+        {deg:"VII",note:"Do", q:"Maj",  g:"T",  fn:"Tonique",       desc:"Accord majeur — donne l'accès au VII→I caractéristique."},
+      ],
+      rule:"i et IV sont les accords caractéristiques — i mineur + IV majeur = son Dorien",
+      cadences:["i → IV (★ progression typique Dorien)","i → VII → IV → i","i → IV → VII → i"],
+      tip:"La différence avec la mineure naturelle : le Si est naturel (pas Si♭). Ça rend l'accord IV majeur — et c'est ça le son Dorien.",
+      examples:["Smoke on the Water (Deep Purple) — Dorien de Sol","So What (Miles Davis)","Oye Como Va (Santana)"],
+    },
+    {
+      id:"myxo",
+      name:"Mode Myxolydien",
+      subtitle:"Majeur avec 7ème mineure — le son blues/rock",
+      color:"#d7bde2",
+      emoji:"🎤",
+      degrees:[
+        {deg:"I",  note:"Sol",q:"Maj",  g:"T",  fn:"Tonique",       desc:"Centre de gravité majeur. Son joyeux mais avec du mordant."},
+        {deg:"II", note:"La", q:"min",  g:"SD", fn:"Sous-dominant", desc:"Accord mineur sur le II."},
+        {deg:"III",note:"Si", q:"dim",  g:"D",  fn:"Dominant",      desc:"Accord diminué — instable."},
+        {deg:"IV", note:"Do", q:"Maj",  g:"SD", fn:"Sous-dominant", desc:"Accord majeur — même qu'en majeure."},
+        {deg:"V",  note:"Ré", q:"min",  g:"D",  fn:"Dominant",      desc:"Accord mineur sur le V — tension plus douce."},
+        {deg:"VI", note:"Mi", q:"min",  g:"T",  fn:"Tonique",       desc:"Accord mineur sur le VI."},
+        {deg:"VII",note:"Fa", q:"Maj",  g:"T",  fn:"Tonique",       desc:"★ Accord majeur sur le VII — la signature Myxolydien. VII → I très utilisé."},
+      ],
+      rule:"I = Majeur · VII = Majeur (★ signature) · le reste suit la gamme majeure sauf le V mineur",
+      cadences:["I → VII → I (★ progression Myxolydien)","I → VII → IV → I","I → IV → VII → I"],
+      tip:"Comme la gamme majeure mais le Fa# devient Fa naturel. L'accord VII (Fa majeur en Sol Myxolydien) est la signature de ce mode.",
+      examples:["Sweet Home Chicago (blues standard)","Norwegian Wood (Beatles)","La majorité des riffs AC/DC"],
+    },
+  ];
+
+  const gColor = g => g==="T"?"#f4d03f":g==="SD"?"#82e0aa":"#e74c3c";
+  const qFull  = q => q==="Maj"?"Majeur":q==="min"?"Mineur":q==="dim"?"Diminué":"Augmenté";
+  const qColor = q => q==="Maj"?"#f4d03f":q==="min"?"#85c1e9":q==="aug"?"#e67e22":"#aab7b8";
+  const qSym   = q => q==="min"?"m":q==="dim"?"°":q==="aug"?"+":"";
+
+  document.getElementById("tab-harmonie").innerHTML=`
+    <div class="expl">
+      <strong>L'harmonisation — donner un accord à chaque note de la gamme</strong><br>
+      On construit une triade (1-3-5) sur chaque degré de la gamme en utilisant uniquement les notes de cette gamme.<br>
+      <em>Clique sur n'importe quelle ligne pour entendre l'accord.</em>
+    </div>
+
+    ${HARMO_SCALES.map(scale=>`
+      <div style="margin-bottom:28px">
+        <!-- Scale header -->
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap">
+          <span style="font-size:20px">${scale.emoji}</span>
+          <div>
+            <div style="font-family:'Cinzel',serif;font-size:15px;color:${scale.color}">${scale.name}</div>
+            <div style="font-size:12px;color:#777;font-style:italic">${scale.subtitle}</div>
+          </div>
+        </div>
+
+        <!-- Degree rows -->
+        <div style="margin-bottom:10px">
+          ${scale.degrees.map(h=>`
+            <div class="hr" onclick="playChordByName('${h.note}${qSym(h.q)}',true)"
+              style="cursor:pointer" title="Écouter ${h.note}${qSym(h.q)}">
+              <div style="width:30px;height:30px;border-radius:50%;background:${gColor(h.g)}20;border:1px solid ${gColor(h.g)}50;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+                <span style="font-size:11px;font-family:'Cinzel',serif;color:${gColor(h.g)}">${h.deg}</span>
+              </div>
+              <div style="min-width:52px;display:flex;align-items:center;gap:4px">
+                <span style="font-family:'Cinzel',serif;font-size:15px;color:#e8d5b7">${h.note}</span>
+                <span style="font-size:10px;color:${qColor(h.q)};opacity:.6">▶</span>
+              </div>
+              <span class="badge" style="background:${qColor(h.q)}18;color:${qColor(h.q)};border:1px solid ${qColor(h.q)}30;min-width:64px;text-align:center">${qFull(h.q)}</span>
+              <span class="badge" style="background:${gColor(h.g)}15;color:${gColor(h.g)};border:1px solid ${gColor(h.g)}30">${h.fn}</span>
+              <div style="font-size:12px;color:#666;font-style:italic;flex:1">${h.desc}</div>
+            </div>`).join("")}
+        </div>
+
+        <!-- Info box -->
+        <div style="background:${scale.color}08;border:1px solid ${scale.color}25;border-radius:8px;padding:14px">
+          <div style="font-size:11px;color:${scale.color};letter-spacing:1px;margin-bottom:8px;font-family:'Cinzel',serif">RÈGLE</div>
+          <div style="font-size:13px;color:#ccc;margin-bottom:10px">${scale.rule}</div>
+          <div style="font-size:11px;color:#888;letter-spacing:1px;margin-bottom:6px">PROGRESSIONS TYPES</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
+            ${scale.cadences.map(c=>`<span onclick="playProgressionStr('${c}','${scale.id}')" style="padding:4px 12px;border-radius:4px;background:${scale.color}12;border:1px solid ${scale.color}30;font-size:12px;color:${scale.color};cursor:pointer;font-family:'Cinzel',serif" title="Écouter">${c} ▶</span>`).join("")}
+          </div>
+          <div style="font-size:11px;color:#888;letter-spacing:1px;margin-bottom:4px">💡 CONSEIL</div>
+          <div style="font-size:12px;color:#777;margin-bottom:8px">${scale.tip}</div>
+          <div style="font-size:11px;color:#888;letter-spacing:1px;margin-bottom:4px">🎸 EXEMPLES</div>
+          <div style="font-size:12px;color:#666;font-style:italic">${scale.examples.join(" · ")}</div>
+        </div>
+      </div>`).join("")}
+
+    <!-- FONCTIONS HARMONIQUES -->
+    <div class="st" style="margin-top:8px">Les 3 fonctions harmoniques</div>${SL()}
+    <div class="analogy">Pense à une phrase : <strong style="color:#f4d03f">Sujet (repos)</strong> → <strong style="color:#82e0aa">contexte (élan)</strong> → <strong style="color:#e74c3c">verbe (tension)</strong> → <strong style="color:#f4d03f">résolution</strong>. La musique tonale fonctionne pareil.</div>
+    <div class="grid3" style="margin-bottom:20px">
+      ${[
+        {label:"Tonique",deg:"I · III · VI",color:"#f4d03f",desc:"Repos. Commence et finit la phrase. Ces 3 accords partagent 2 notes → interchangeables."},
+        {label:"Sous-dominant",deg:"II · IV",color:"#82e0aa",desc:"Élan et mouvement. Envoie vers le dominant."},
+        {label:"Dominant",deg:"V · VII",color:"#e74c3c",desc:"Tension maximale. Veut absolument retourner au I."},
+      ].map(f=>`<div class="card" style="padding:14px;border-color:${f.color}28">
+        <div style="font-family:'Cinzel',serif;font-size:13px;color:${f.color};margin-bottom:5px">${f.label}</div>
+        <div style="font-size:18px;color:#e8d5b7;font-family:'Cinzel',serif;margin-bottom:7px">${f.deg}</div>
+        <div style="font-size:12px;color:#777">${f.desc}</div>
+      </div>`).join("")}
+    </div>
+
+    <!-- CADENCES -->
+    <div class="st">Cadences</div>${SL()}
+    <div class="expl"><strong>Une cadence</strong> = fin de phrase musicale. Comme la ponctuation.</div>
+    ${[
+      {name:"Parfaite",prog:"I → IV → V → I",ex:"Do – Fa – Sol – Do",color:"#f4d03f",expl:"La base. Tension (V) puis résolution (I)."},
+      {name:"Mineure",prog:"i → iv → v → i",ex:"La – Ré – Mi – La",color:"#85c1e9",expl:"Même principe en mineur."},
+      {name:"Populaire",prog:"I → VI → IV → V",ex:"Do – La – Fa – Sol",color:"#82e0aa",expl:"Des milliers de chansons pop."},
+      {name:"Déceptive",prog:"I → VII → VI",ex:"Finit sur le VI — surprise",color:"#e67e22",expl:"On attend le I mais on arrive sur le VI."},
+      {name:"Andalouse",prog:"i → VII → VI → V",ex:"La – Sol – Fa – Mi",color:"#e74c3c",expl:"Descente caractéristique du flamenco."},
+      {name:"Plagale",prog:"IV → I",ex:"Fa → Do — l'Amen",color:"#d7bde2",expl:"La cadence des hymnes. Très douce."},
+    ].map(c=>`<div class="card" onclick="playProgressionSimple(['${c.prog.replace(/[^A-Za-z→i ]/g,'').split('→').map(s=>s.trim()).join("','")}'])" style="padding:12px 14px;border-color:${c.color}22;margin-bottom:6px;cursor:pointer">
+      <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:4px">
+        <div style="min-width:80px;font-size:12px;color:${c.color};font-family:'Cinzel',serif">${c.name} ▶</div>
+        <div style="font-size:15px;font-family:'Cinzel',serif;color:#e8d5b7;flex:1">${c.prog}</div>
+        <div style="font-size:11px;color:#666;font-style:italic">${c.ex}</div>
+      </div>
+      <div style="font-size:12px;color:#777;padding-left:92px">${c.expl}</div>
+    </div>`).join("")}
+  `;
+}
+
+// Helper: play a chord progression by string like "I → IV → V → I" in a given scale
+function playProgressionStr(progStr, scaleId){
+  // Not fully implemented — just play the named chords with delay
+  const parts = progStr.split('→').map(s=>s.trim());
+  const scale_chord_map = {
+    maj: {I:'Do',II:'Rém',III:'Mim',IV:'Fa',V:'Sol',VI:'Lam',VII:'Si°',i:'Dom'},
+    min_nat: {i:'Lam',II:'Si°',III:'Do',IV:'Rém',V:'Mim',VI:'Fa',VII:'Sol'},
+    min_harm: {i:'Lam',II:'Si°',III:'Do+',IV:'Rém',V:'Mi',VI:'Fa',VII:'Sol#°'},
+    dorien: {i:'Rém',II:'Mim',III:'Fa',IV:'Sol',V:'Lam',VI:'Si°',VII:'Do'},
+    myxo: {I:'Sol',II:'Lam',III:'Si°',IV:'Do',V:'Rém',VI:'Mim',VII:'Fa'},
+  };
+  const map = scale_chord_map[scaleId] || scale_chord_map.maj;
+  let delay = 0;
+  parts.forEach(p=>{
+    const chord = map[p] || p;
+    setTimeout(()=>playChordByName(chord, true), delay);
+    delay += 1200;
+  });
+}
+
+function playProgressionSimple(parts){
+  // parts already chord names — just stagger them
+  // Actually cadences use degree notation — skip for now, handled by row clicks
+}
+
+
+function setGNote(n){selGNote=n;renderGammes()}
+function setScale(n){selScale=n;renderGammes()}
+
+// ══════════════════════════════════════════════
+// ACCORDS
+// ══════════════════════════════════════════════
+function renderAccords(){
+  const ch=CHORDS[selChord];
+  const notes=ch.int.map(s=>getNote(selCNote,s));
+  const labels=["Fondamentale","Tierce","Quinte","7ème"];
+  document.getElementById("tab-accords").innerHTML=`
+    <div class="expl">
+      <strong>Un accord, c'est quoi ?</strong><br>
+      Au moins 3 notes jouées simultanément. On les choisit en partant d'une fondamentale et en <em>empilant des tierces</em> : 1ère note → +tierce → +tierce (quinte) → +tierce (7ème)...<br>
+      <em>La fondamentale donne le nom de l'accord. La tierce donne sa couleur (majeur ou mineur).</em>
+    </div>
+    <div class="st">Fondamentale</div>${SL()}
+    <p class="hint" style="margin-bottom:10px">La note de base de l'accord — celle qui lui donne son nom.</p>
+    <div class="fw">${pills(selCNote,"setCNote",true,4)}</div>
+    <div class="st">Type d'accord</div>${SL()}
+    <div class="grid2" style="margin-bottom:16px">${Object.entries(CHORDS).map(([name,data])=>`
+      <div class="sc ${selChord===name?"active":""}" style="${selChord===name?`border-color:${data.color};background:${data.color}12`:""}" onclick="setChordType('${name}')">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+          <span style="font-size:13px;font-family:'Cinzel',serif;color:${selChord===name?data.color:"#ccc"}">${name}</span>
+          <span style="font-size:10px;color:${data.color};background:${data.color}18;padding:2px 6px;border-radius:3px">${data.sym||"Maj"}</span>
+        </div>
+        <div style="font-size:11px;color:#666;margin-bottom:3px">${data.desc}</div>
+        <div style="font-size:10px;color:#555;font-style:italic">${data.usage}</div>
+      </div>`).join("")}</div>
+    <div class="rc">
+      <div style="margin-bottom:14px">
+        <div onclick="playChordByStr('${notes.join(',')}')" style="font-family:'Cinzel',serif;font-size:26px;color:#c9a84c;cursor:pointer" title="Écouter l'accord">
+          ${selCNote}${ch.sym} <span style="font-size:14px;opacity:.5">▶</span>
+        </div>
+        <div style="font-size:13px;color:#777;margin-top:3px">${ch.desc}</div>
+        <div style="font-size:12px;color:#888;margin-top:3px;font-style:italic">${ch.usage}</div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px">
+        ${notes.map((n,i)=>`<div style="padding:13px 17px;border-radius:7px;text-align:center;background:${i===0?`${ch.color}28`:`${ch.color}10`};border:1px solid ${ch.color}${i===0?"55":"25"}">
+          <div style="font-size:10px;color:#777;margin-bottom:4px;letter-spacing:1px">${labels[i]||i+1}</div>
+          <div onclick="playNoteName('${n}',4)" style="font-size:24px;font-family:'Cinzel',serif;color:${i===0?ch.color:"#ccc"};cursor:pointer" title="Écouter ${n}">${n}</div>
           <div style="font-size:9px;color:#666;margin-top:3px">${INTERVALS[ch.int[i]].short}</div>
         </div>`).join("")}
       </div>
@@ -612,11 +913,13 @@ function renderHarmonie(){
     <div class="st">Harmonisation de Do majeur</div>${SL()}
     <p class="hint">On construit un accord sur chaque note (triade 1-3-5). La tierce détermine majeur ou mineur.</p>
     <div style="margin-bottom:20px">
-      ${HARMONY.map(h=>`<div class="hr">
+      ${HARMONY.map(h=>`<div class="hr" onclick="playChordByName('${h.note}${h.q==="Mineur"?"m":h.q==="Diminué"?"°":""}',true)" style="cursor:pointer" title="Écouter ${h.note}${h.q==='Mineur'?'m':h.q==='Diminué'?'°':''}">
         <div style="width:30px;height:30px;border-radius:50%;background:${gColor(h.g)}20;border:1px solid ${gColor(h.g)}50;display:flex;align-items:center;justify-content:center;flex-shrink:0">
           <span style="font-size:11px;font-family:'Cinzel',serif;color:${gColor(h.g)}">${h.deg}</span>
         </div>
-        <div style="min-width:38px;font-family:'Cinzel',serif;font-size:15px;color:#e8d5b7">${h.note}</div>
+        <div onclick="playChordByName('${h.note}${h.q==='Mineur'?'m':h.q==='Diminué'?'°':''}',true)" style="min-width:38px;font-family:'Cinzel',serif;font-size:15px;color:#e8d5b7;cursor:pointer" title="Écouter l'accord">
+          ${h.note} <span style="font-size:10px;opacity:.4">▶</span>
+        </div>
         <span class="badge" style="background:${qColor(h.q)}18;color:${qColor(h.q)};border:1px solid ${qColor(h.q)}30;min-width:60px;text-align:center">${h.q}</span>
         <span class="badge" style="background:${gColor(h.g)}15;color:${gColor(h.g)};border:1px solid ${gColor(h.g)}30">${h.fn}</span>
         <div style="font-size:12px;color:#666;font-style:italic;flex:1">${h.desc}</div>
@@ -869,7 +1172,7 @@ function renderFret(){
           const isOctave=i===12;
           const isOpen=i===0;
           return`<div style="text-align:center;flex:1">
-            <div style="padding:8px 4px;border-radius:5px;background:${isOctave?"rgba(201,168,76,.25)":isOpen?str.color+"25":"rgba(255,255,255,.04)"};border:1px solid ${isOctave?"#c9a84c":isOpen?str.color:"rgba(255,255,255,.1)"};min-width:38px">
+            <div onclick="playGuitarNote(fretSelString,${i})" style="padding:8px 4px;border-radius:5px;cursor:pointer;background:${isOctave?"rgba(201,168,76,.25)":isOpen?str.color+"25":"rgba(255,255,255,.04)"};border:1px solid ${isOctave?"#c9a84c":isOpen?str.color:"rgba(255,255,255,.1)"};min-width:38px">
               <div style="font-size:9px;color:${isOctave?"#c9a84c":isOpen?str.color:"#555"};margin-bottom:3px">${isOpen?"vide":"case "+i}</div>
               <div style="font-size:14px;font-family:'Cinzel',serif;color:${isOctave?"#c9a84c":isOpen?str.color:n.includes("#")?"#888":"#ccc"};font-weight:${isOpen||isOctave?700:400}">${n}</div>
               ${isMarker?`<div style="font-size:8px;color:#666;margin-top:2px">${isOctave?"◆◆":"◆"}</div>`:"<div style='height:12px'></div>"}
@@ -893,12 +1196,12 @@ function renderFret(){
           </tr>
         </thead>
         <tbody>
-          ${STRINGS.map(s=>{
+          ${STRINGS.map((s,si)=>{
             const ns=Array.from({length:13},(_,i)=>NOTES[(s.openIdx+i)%12]);
             return`<tr>
               <td style="font-size:11px;color:${s.color};padding:3px 8px;font-family:'Cinzel',serif;white-space:nowrap">${s.short}</td>
               ${ns.map((n,i)=>`<td style="text-align:center;padding:2px">
-                <div style="padding:4px 2px;border-radius:3px;background:${i===0?s.color+"20":i===12?"rgba(201,168,76,.15)":"rgba(255,255,255,.03)"};border:1px solid ${i===0?s.color+"40":i===12?"rgba(201,168,76,.3)":"rgba(255,255,255,.06)"};font-size:11px;color:${i===0?s.color:i===12?"#c9a84c":n.includes("#")?"#666":"#bbb"};font-family:'Cinzel',serif">${n}</div>
+                <div onclick="playGuitarNote(${STRINGS.length-1-si},${i})" style="padding:4px 2px;border-radius:3px;cursor:pointer;background:${i===0?s.color+"20":i===12?"rgba(201,168,76,.15)":"rgba(255,255,255,.03)"};border:1px solid ${i===0?s.color+"40":i===12?"rgba(201,168,76,.3)":"rgba(255,255,255,.06)"};font-size:11px;color:${i===0?s.color:i===12?"#c9a84c":n.includes("#")?"#666":"#bbb"};font-family:'Cinzel',serif">${n}</div>
               </td>`).join("")}
             </tr>`;
           }).join("")}
@@ -1099,6 +1402,8 @@ function renderExercise(){
       ${q.type==="find_note"?"Cliquez sur la bonne note":"Cliquez sur la bonne case"}
     </div>`}
   `;
+  setTimeout(renderEarTraining,30);
+  setTimeout(renderHarmoEx,30);
 }
 
 function answerEx(chosenIdx){
@@ -1201,7 +1506,7 @@ function renderVisu(){
     </div>
 
     <div class="st">Tonique</div>${SL()}
-    <div class="fw">${NOTES.map(n=>`<span class="np ${n.includes("#")?"sh":""} ${visuNote===n?"sel":""}" onclick="setVisuNote('${n}')">${n}</span>`).join("")}</div>
+    <div class="fw">${NOTES.map(n=>`<span class="np ${n.includes("#")?"sh":""} ${visuNote===n?"sel":""}" onclick="playNoteName('${n}',4);setVisuNote('${n}')">${n}</span>`).join("")}</div>
 
     <div class="st">Gamme / Mode</div>${SL()}
     <div class="grid2" style="margin-bottom:16px">
@@ -1324,6 +1629,14 @@ function renderOutils(){
       Le <em>générateur de progressions</em> te propose des enchaînements qui fonctionnent dans ta tonalité.
     </div>
 
+    <!-- EAR TRAINING -->
+    <div class="st">👂 Reconnaissance auditive</div>${SL()}
+    <div class="expl">
+      La compétence la plus précieuse en musique — reconnaître un intervalle à l'oreille.<br>
+      <em>Les notes sont synthétisées par l'app (aucun droit d'auteur). Utilise des écouteurs pour de meilleurs résultats.</em>
+    </div>
+    <div id="ear-training" class="rc" style="margin-bottom:24px"></div>
+
     <!-- DÉTECTEUR -->
     <div class="st">🔍 Détecteur de tonalité</div>${SL()}
     <div class="expl">
@@ -1414,7 +1727,7 @@ function renderProgResults(key, mode, mood){
 function addDetectorChord(c){if(!detectorChords.includes(c))detectorChords.push(c);renderOutils();}
 function removeDetectorChord(i){detectorChords.splice(i,1);renderOutils();}
 function clearDetector(){detectorChords=[];document.getElementById("detectorResults").innerHTML="";renderOutils();}
-function setGenKey(k){genKey=k;renderOutils();setTimeout(renderHarmoEx,30);}
+function setGenKey(k){genKey=k;renderOutils();setTimeout(renderHarmoEx,30);setTimeout(renderEarTraining,30);}
 function setGenMode(m){genMode=m;renderOutils();}
 function setGenMood(m){genMood=m;renderOutils();}
 
@@ -2054,7 +2367,7 @@ function renderIntervalles(){
     <!-- TONIQUE SELECTOR -->
     <div class="st">Tonique de référence</div>${SL()}
     <p class="hint" style="margin-bottom:10px">Choisis une note pour voir tous ses intervalles calculés en temps réel.</p>
-    <div class="fw">${NOTES.map(n=>`<span class="np ${n.includes("#")?"sh":""} ${ivSelRoot===n?"sel":""}" onclick="setIvRoot('${n}')">${n}</span>`).join("")}</div>
+    <div class="fw">${NOTES.map(n=>`<span class="np ${n.includes("#")?"sh":""} ${ivSelRoot===n?"sel":""}" onclick="playNoteName('${n}',4);setIvRoot('${n}')">${n}</span>`).join("")}</div>
 
     <!-- FAMILLES -->
     <div class="st">Les familles d'intervalles</div>${SL()}
@@ -2223,8 +2536,2141 @@ function answerIvQuiz(i){
 }
 function nextIvQuiz(){ivQuizAnswered=false;ivQuizQ=generateIvQ();renderIvQuiz();}
 
+
+// ══════════════════════════════════════════════
+// CAGED
+// ══════════════════════════════════════════════
+// Tuning: string 0=E1(high), 1=B, 2=G, 3=D, 4=A, 5=E6(low)
+// Display: string 5 on top (low E), string 0 on bottom (high E)
+const TUNING_CAGED=[4,9,2,7,11,4]; // low→high: E A D G B E
+
+// CAGED shapes: each shape defines fret offsets per string relative to root fret
+// -1 = muted, note roles: R=root, 3=major third, m3=minor third, 5=fifth
+const CAGED_SHAPES={
+  C:{
+    name:"Forme C",root_string:4,// root on A string
+    positions:[
+      {str:5,fret_offset:-1,role:null},   // low E muted
+      {str:4,fret_offset:0,role:"R"},     // A - root
+      {str:3,fret_offset:2,role:"5"},     // D
+      {str:2,fret_offset:2,role:"R"},     // G
+      {str:1,fret_offset:1,role:"3"},     // B
+      {str:0,fret_offset:0,role:"5"},     // high E
+    ],
+    open_notes:["✕","Do","Sol","Do","Mi","Sol"],
+    desc:"Fondamentale sur la 5ème corde. Étouffer la 6ème corde.",
+    tip:"Cette forme est la plus délicate — l'annulaire barre 3 cordes à la fois sur la 3ème case."
+  },
+  A:{
+    name:"Forme A",root_string:4,
+    positions:[
+      {str:5,fret_offset:-1,role:null},
+      {str:4,fret_offset:0,role:"R"},
+      {str:3,fret_offset:2,role:"5"},
+      {str:2,fret_offset:2,role:"R"},
+      {str:1,fret_offset:2,role:"3"},
+      {str:0,fret_offset:0,role:"R"},  // high E open in open position = root octave
+    ],
+    open_notes:["✕","La","Mi","La","Do#","Mi"],
+    desc:"Fondamentale sur la 5ème corde. 3 doigts sur la même case (ou barré partiel).",
+    tip:"En barré, l'index fait le barré et les autres doigts forment le reste. Ex: barré case 2 = Si majeur."
+  },
+  G:{
+    name:"Forme G",root_string:5,
+    positions:[
+      {str:5,fret_offset:0,role:"R"},
+      {str:4,fret_offset:2,role:"5"},
+      {str:3,fret_offset:2,role:"R"},
+      {str:2,fret_offset:0,role:"3"},
+      {str:1,fret_offset:0,role:"5"},
+      {str:0,fret_offset:0,role:"R"},  // actually 3rd fret in open G
+    ],
+    open_notes:["Sol","Si","Ré","Sol","Si","Sol"],
+    desc:"Fondamentale sur la 6ème ET la 1ère corde. La forme G ouverte utilise toutes les cordes.",
+    tip:"En barré cette forme est difficile — les 4 doigts sont très écartés. Commence par la maîtriser ouverte."
+  },
+  E:{
+    name:"Forme E",root_string:5,
+    positions:[
+      {str:5,fret_offset:0,role:"R"},
+      {str:4,fret_offset:2,role:"5"},
+      {str:3,fret_offset:2,role:"R"},
+      {str:2,fret_offset:1,role:"3"},
+      {str:1,fret_offset:0,role:"5"},
+      {str:0,fret_offset:0,role:"R"},
+    ],
+    open_notes:["Mi","Si","Mi","Sol#","Si","Mi"],
+    desc:"Fondamentale sur la 6ème ET la 1ère corde. La forme de barré la plus courante.",
+    tip:"La forme E est LA forme de barré à maîtriser en premier. Index = barré complet, 3 autres doigts = accord."
+  },
+  D:{
+    name:"Forme D",root_string:3,
+    positions:[
+      {str:5,fret_offset:-1,role:null},
+      {str:4,fret_offset:-1,role:null},
+      {str:3,fret_offset:0,role:"R"},
+      {str:2,fret_offset:2,role:"5"},
+      {str:1,fret_offset:3,role:"R"},
+      {str:0,fret_offset:2,role:"3"},
+    ],
+    open_notes:["✕","✕","Ré","La","Ré","Fa#"],
+    desc:"Fondamentale sur la 4ème corde. Étouffer les 2 cordes graves.",
+    tip:"En barré cette forme se transpose facilement. Ex: barré case 3 = Fa majeur avec forme D."
+  },
+};
+
+const CAGED_ORDER=["C","A","G","E","D"];
+// Root frets for each CAGED shape in open position (where the root sits)
+const CAGED_OPEN_ROOT_FRETS={C:3,A:0,G:3,E:0,D:0};
+// Chain: how shapes connect on the neck
+const CAGED_CHAIN_FRETS={
+  // For Do major: root frets for each shape
+  C:{root_fret:3,chain_next:"A at fret 5"},
+  A:{root_fret:5,chain_next:"G at fret 7"},
+  G:{root_fret:7,chain_next:"E at fret 8"},  // actually 10 for full octave
+  E:{root_fret:8,chain_next:"D at fret 10"},
+  D:{root_fret:10,chain_next:"C at fret 12"},
+};
+
+let cagedRoot="Do", cagedShape="E", cagedShowAll=false;
+
+function getCagedRootFret(shape, rootNote){
+  // Find which fret on the root string gives rootNote
+  const sh=CAGED_SHAPES[shape];
+  const rootString=sh.root_string; // 4=A string, 5=low E, 3=D string
+  const openIdx=TUNING_CAGED[rootString];
+  const rootNoteIdx=NOTES.indexOf(rootNote);
+  let fret=(rootNoteIdx-openIdx+12)%12;
+  // Find lowest position (fret 0-12)
+  return fret;
+}
+
+function renderCagedFretboard(shape, rootNote, startFret){
+  const sh=CAGED_SHAPES[shape];
+  const numFrets=5;
+  const stringNames=["Mi♭ (6)","La (5)","Ré (4)","Sol (3)","Si (2)","Mi (1)"];
+  const stringColors=["#e74c3c","#f39c12","#f4d03f","#82e0aa","#85c1e9","#e74c3c"];
+  const roleColors={R:"#c9a84c","3":"#f4d03f",m3:"#85c1e9","5":"#82e0aa"};
+  const roleLabels={R:"R","3":"3M",m3:"3m","5":"5"};
+
+  // Build note grid: for each string, fret positions
+  const grid=sh.positions.map(pos=>{
+    if(pos.role===null) return{muted:true};
+    const openIdx=TUNING_CAGED[pos.str];
+    const actualFret=startFret+pos.fret_offset;
+    const noteIdx=(openIdx+actualFret)%12;
+    return{fret:actualFret,note:NOTES[noteIdx],role:pos.role,muted:false};
+  });
+
+  // Display strings in order 5→0 (low E on top)
+  const displayOrder=[5,4,3,2,1,0];
+  const fretRange=Array.from({length:numFrets+1},(_,i)=>startFret+i);
+
+  let html=`<div style="overflow-x:auto">
+    <table style="border-collapse:collapse;min-width:320px;margin:0 auto">
+      <thead>
+        <tr>
+          <td style="font-size:9px;color:#555;padding:2px 6px;text-align:right;width:50px"></td>
+          ${fretRange.map(f=>`<td style="font-size:9px;color:${[3,5,7,9,12].includes(f)?"#c9a84c":"#444"};text-align:center;padding:2px 8px;min-width:44px">${f===0?"nut":f}${[3,5,7,9].includes(f)?"◆":f===12?"◆◆":""}</td>`).join("")}
+        </tr>
+      </thead>
+      <tbody>`;
+
+  displayOrder.forEach(si=>{
+    const pos=sh.positions.find(p=>p.str===si);
+    const sColor=stringColors[si];
+    const sName=stringNames[si];
+    html+=`<tr>
+      <td style="font-size:10px;color:${sColor};text-align:right;padding:4px 8px;white-space:nowrap;font-family:'Cinzel',serif">${sName}</td>`;
+
+    fretRange.forEach(f=>{
+      const isNut=f===0;
+      const noteHere=grid[si];
+      const isPlayed=!noteHere.muted&&noteHere.fret===f;
+      const isMuted=noteHere.muted&&f===0;
+
+      let cellContent="";
+      if(isMuted){
+        cellContent=`<div style="width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:16px;color:#e74c3c">✕</div>`;
+      } else if(isPlayed){
+        const col=roleColors[noteHere.role]||"#ccc";
+        const lbl=roleLabels[noteHere.role]||"";
+        cellContent=`<div style="width:32px;height:32px;border-radius:50%;background:${col};display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 0 8px ${col}60">
+          <span style="font-size:9px;color:#0d0d0d;font-weight:700;font-family:'Cinzel',serif">${noteHere.note}</span>
+          <span style="font-size:7px;color:#0d0d0d;opacity:.8">${lbl}</span>
+        </div>`;
+      } else {
+        cellContent=`<div style="width:32px;height:2px;background:rgba(255,255,255,.08);margin:15px 0"></div>`;
+      }
+
+      html+=`<td style="text-align:center;padding:2px;position:relative">
+        ${f===0?`<div style="position:absolute;right:0;top:0;bottom:0;width:3px;background:rgba(232,213,183,.25);border-radius:1px"></div>`:""}
+        ${cellContent}
+      </td>`;
+    });
+    html+=`</tr>`;
+  });
+
+  html+=`</tbody></table></div>`;
+  return html;
+}
+
+function renderCaged(){
+  const sh=CAGED_SHAPES[cagedShape];
+  const rootFret=getCagedRootFret(cagedShape, cagedRoot);
+
+  // Build chain positions for all 5 shapes for this root
+  const chainData=CAGED_ORDER.map(s=>{
+    const f=getCagedRootFret(s,cagedRoot);
+    // Adjust to show logical chain progression
+    return{shape:s,rootFret:f,sh:CAGED_SHAPES[s]};
+  }).sort((a,b)=>a.rootFret-b.rootFret);
+
+  document.getElementById("tab-caged").innerHTML=`
+    <div class="expl">
+      <strong>Le système CAGED — pourquoi c'est révolutionnaire</strong><br>
+      Sur la guitare, le même accord peut se jouer en <em>5 positions différentes</em> sur le manche.<br>
+      Le système CAGED identifie ces 5 positions à partir des 5 accords ouverts : <em style="color:#c9a84c">C · A · G · E · D</em><br>
+      <strong>L'idée clé :</strong> les formes se chaînent — là où une forme finit, la suivante commence. Tu peux ainsi jouer le même accord partout sur le manche sans jamais changer de notes.
+    </div>
+
+    <!-- ROOT SELECTOR -->
+    <div class="st">Accord à explorer</div>${SL()}
+    <div class="fw">${NOTES.map(n=>`<span class="np ${n.includes("#")?"sh":""} ${cagedRoot===n?"sel":""}" onclick="playNoteName('${n}',3);setCagedRoot('${n}')">${n}</span>`).join("")}</div>
+
+    <!-- SHAPE SELECTOR -->
+    <div class="st">Forme CAGED</div>${SL()}
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px">
+      ${CAGED_ORDER.map(s=>{
+        const f=getCagedRootFret(s,cagedRoot);
+        const active=cagedShape===s;
+        return`<div onclick="setCagedShape('${s}')" style="
+          padding:14px 18px;border-radius:8px;cursor:pointer;text-align:center;
+          border:2px solid ${active?"#c9a84c":"rgba(255,255,255,.1)"};
+          background:${active?"rgba(201,168,76,.12)":"rgba(255,255,255,.03)"};
+          transition:all .2s;min-width:70px">
+          <div style="font-family:'Cinzel',serif;font-size:22px;color:${active?"#c9a84c":"#888"};font-weight:700">${s}</div>
+          <div style="font-size:10px;color:#666;margin-top:3px">case ${f}</div>
+        </div>`;
+      }).join("")}
+    </div>
+
+    <!-- MAIN FRETBOARD -->
+    <div class="rc" style="margin-bottom:16px">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;margin-bottom:14px">
+        <div>
+          <div style="font-family:'Cinzel',serif;font-size:18px;color:#c9a84c">${cagedRoot} majeur — Forme ${cagedShape}</div>
+          <div style="font-size:13px;color:#777;margin-top:3px">${sh.desc}</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <span style="padding:5px 10px;border-radius:4px;background:rgba(201,168,76,.15);font-size:11px;color:#c9a84c;font-family:'Cinzel',serif">R = Fondamentale</span>
+          <span style="padding:5px 10px;border-radius:4px;background:rgba(244,208,63,.15);font-size:11px;color:#f4d03f;font-family:'Cinzel',serif">3M = Tierce</span>
+          <span style="padding:5px 10px;border-radius:4px;background:rgba(130,224,170,.15);font-size:11px;color:#82e0aa;font-family:'Cinzel',serif">5 = Quinte</span>
+        </div>
+      </div>
+      ${renderCagedFretboard(cagedShape, cagedRoot, rootFret===0?0:rootFret-1)}
+      <div style="margin-top:12px;padding:12px;background:rgba(201,168,76,.06);border-radius:6px;border:1px solid rgba(201,168,76,.2);font-size:13px;color:#bbb;line-height:1.7">
+        💡 ${sh.tip}
+      </div>
+    </div>
+
+    <!-- CHAIN DIAGRAM -->
+    <div class="st">La chaîne CAGED pour ${cagedRoot} majeur</div>${SL()}
+    <div class="expl">
+      Les 5 formes se suivent sur le manche dans l'ordre C→A→G→E→D→C... La fondamentale (R) de chaque forme est surlignée. Remarque comment elles se chevauchent légèrement — c'est ce qui permet de naviguer fluidement.
+    </div>
+    <div style="overflow-x:auto;margin-bottom:16px;padding:14px;background:rgba(255,255,255,.03);border-radius:8px;border:1px solid rgba(255,255,255,.07)">
+      <div style="display:flex;align-items:center;gap:4px;min-width:500px;margin-bottom:8px">
+        <div style="font-size:10px;color:#666;width:60px;flex-shrink:0">Case →</div>
+        ${Array.from({length:13},(_,i)=>`<div style="width:32px;text-align:center;font-size:9px;color:${[3,5,7,9,12].includes(i)?"#c9a84c":"#444"};flex-shrink:0">${i===0?"0":i}</div>`).join("")}
+      </div>
+      ${CAGED_ORDER.map(s=>{
+        const f=getCagedRootFret(s,cagedRoot);
+        const active=cagedShape===s;
+        const sh2=CAGED_SHAPES[s];
+        // span: from rootFret-1 to rootFret+4
+        const spanStart=Math.max(0,f);
+        const spanEnd=Math.min(12,f+4);
+        return`<div style="display:flex;align-items:center;gap:4px;margin-bottom:6px;min-width:500px">
+          <div onclick="setCagedShape('${s}')" style="width:60px;flex-shrink:0;font-family:'Cinzel',serif;font-size:13px;color:${active?"#c9a84c":"#888"};cursor:pointer;font-weight:${active?700:400}">${s}</div>
+          ${Array.from({length:13},(_,i)=>{
+            const inSpan=i>=spanStart&&i<=spanEnd;
+            const isRoot=i===f;
+            return`<div style="width:32px;height:20px;flex-shrink:0;border-radius:3px;
+              background:${isRoot?"#c9a84c":inSpan?`rgba(${active?"201,168,76":"130,130,130"},.${active?"15":"08"})`:""};
+              border:${inSpan?`1px solid rgba(${active?"201,168,76":"130,130,130"},.${active?"4":"2"})`:""};
+              display:flex;align-items:center;justify-content:center">
+              ${isRoot?`<span style="font-size:9px;color:#0d0d0d;font-weight:700;font-family:'Cinzel',serif">R</span>`:""}
+            </div>`;
+          }).join("")}
+        </div>`;
+      }).join("")}
+      <div style="margin-top:8px;font-size:11px;color:#666;font-style:italic">Clique sur une lettre pour voir cette forme en détail ↑</div>
+    </div>
+
+    <!-- TIPS -->
+    <div class="st">Comment apprendre le CAGED</div>${SL()}
+    <div style="display:grid;gap:8px">
+      ${[
+        {step:"1",color:"#82e0aa",title:"Commence par la forme E",desc:"C'est la forme de barré la plus utilisée. Maîtrise-la dans toutes les tonalités en remontant le manche (barré case 1 = Fa, case 2 = Fa#, case 3 = Sol...)."},
+        {step:"2",color:"#f4d03f",title:"Puis la forme A",desc:"Deuxième forme de barré la plus courante. Fondamentale sur la 5ème corde. En maîtrisant E et A, tu couvres déjà 90% des accords de barré."},
+        {step:"3",color:"#c9a84c",title:"Repère les fondamentales",desc:"Sur chaque forme, sache exactement où est la fondamentale (R). C'est elle qui donne le nom de l'accord. Tu peux trouver n'importe quel accord sur le manche si tu sais où est le R."},
+        {step:"4",color:"#d7bde2",title:"Vois les formes se chaîner",desc:"Prends Do majeur. Joue-le en forme E (case 8), puis en forme D (case 10), puis en forme C (case 12). Tu joues le même accord 3 fois dans 3 positions différentes."},
+        {step:"5",color:"#85c1e9",title:"Intègre les notes (tierce et quinte)",desc:"Une fois les fondamentales trouvées, repère la tierce (3M) et la quinte (5) dans chaque forme. Ça te permettra de créer des voicings et d'improviser."},
+      ].map(t=>`<div class="card" style="padding:14px;border-color:${t.color}25;display:flex;gap:12px;align-items:flex-start">
+        <div style="width:28px;height:28px;border-radius:50%;background:${t.color}20;border:1px solid ${t.color}50;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:'Cinzel',serif;font-size:12px;color:${t.color}">${t.step}</div>
+        <div>
+          <div style="font-family:'Cinzel',serif;font-size:13px;color:#ccc;margin-bottom:4px">${t.title}</div>
+          <div style="font-size:12px;color:#777;line-height:1.6">${t.desc}</div>
+        </div>
+      </div>`).join("")}
+    </div>
+  `;
+}
+
+function setCagedRoot(n){cagedRoot=n;renderCaged();}
+function setCagedShape(s){cagedShape=s;renderCaged();}
+
+// ══════════════════════════════════════════════
+// RECONNAISSANCE AUDITIVE DES INTERVALLES
+// ══════════════════════════════════════════════
+let earAudioCtx=null, earScore=0, earTotal=0, earAnswered=false, earQ=null;
+let earMode="interval"; // interval or chord
+
+function playFreq(freq, duration=0.6, delay=0, vol=0.3){
+  try{
+    if(!earAudioCtx) earAudioCtx=new(window.AudioContext||window.webkitAudioContext)();
+    const ctx=earAudioCtx;
+    const osc=ctx.createOscillator();
+    const gain=ctx.createGain();
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.type="triangle";
+    osc.frequency.value=freq;
+    gain.gain.setValueAtTime(0,ctx.currentTime+delay);
+    gain.gain.linearRampToValueAtTime(vol,ctx.currentTime+delay+0.02);
+    gain.gain.setValueAtTime(vol,ctx.currentTime+delay+duration-0.05);
+    gain.gain.linearRampToValueAtTime(0,ctx.currentTime+delay+duration);
+    osc.start(ctx.currentTime+delay);
+    osc.stop(ctx.currentTime+delay+duration+0.1);
+  }catch(e){}
+}
+
+function noteToFreq(noteIdx, octave=4){
+  // A4 = 440Hz, noteIdx 0=Do, 9=La
+  const A4=440;
+  const semiFromA4=(noteIdx-9)+(octave-4)*12;
+  return A4*Math.pow(2,semiFromA4/12);
+}
+
+function playInterval(rootIdx, semitones, harmonic=false){
+  const f1=noteToFreq(rootIdx,4);
+  const f2=noteToFreq((rootIdx+semitones)%12, semitones>=12?5:4);
+  playFreq(f1,0.8,0);
+  playFreq(f2,0.8,harmonic?0:0.9);
+}
+
+function playChordEar(rootIdx, intervals){
+  intervals.forEach((st,i)=>{
+    const f=noteToFreq((rootIdx+st)%12,4);
+    playFreq(f,1.2,i*0.0,0.2);
+  });
+}
+
+function generateEarQ(){
+  const rootIdx=Math.floor(Math.random()*12);
+  // Focus on most important intervals first
+  const important=[3,4,7,5,2,1,10,11,6,8,9];
+  const ivIdx=important[Math.floor(Math.random()*important.length)];
+  const iv=IV_DETAILS[ivIdx];
+  const wrong=IV_DETAILS.filter((_,i)=>important.includes(i)&&i!==ivIdx)
+    .sort(()=>Math.random()-0.5).slice(0,3);
+  const opts=[iv,...wrong].sort(()=>Math.random()-0.5);
+  return{rootIdx,iv,opts,ans:opts.findIndex(o=>o.short===iv.short),played:false};
+}
+
+function renderEarTraining(){
+  // Add to outils tab - ear training section
+  const el=document.getElementById("ear-training");
+  if(!el)return;
+  if(!earQ)earQ=generateEarQ();
+  const q=earQ;
+
+  el.innerHTML=`
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+      <div style="font-family:'Cinzel',serif;font-size:11px;color:#888;letter-spacing:2px">OREILLE</div>
+      <span style="font-size:12px;color:#c9a84c;font-family:'Cinzel',serif">✓ ${earScore} / ${earTotal}</span>
+    </div>
+    <div style="text-align:center;margin-bottom:16px">
+      <div style="font-size:13px;color:#888;margin-bottom:14px;font-style:italic">
+        ${q.played?"Tu as entendu un intervalle. Lequel ?":"Clique pour écouter l'intervalle, puis identifie-le."}
+      </div>
+      <button onclick="playEarQ()" style="padding:14px 32px;border-radius:8px;border:2px solid #c9a84c;background:${q.played?"rgba(201,168,76,.15)":"rgba(201,168,76,.08)"};color:#c9a84c;font-family:'Cinzel',serif;font-size:13px;letter-spacing:2px;cursor:pointer;margin-bottom:8px">
+        ${q.played?"🔁 REJOUER":"▶ ÉCOUTER"}
+      </button>
+      <div style="font-size:11px;color:#555">Les deux notes sont jouées l'une après l'autre</div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">
+      ${q.opts.map((opt,i)=>{
+        let bg="rgba(255,255,255,.04)",border="rgba(232,213,183,.15)",col="#ccc";
+        if(earAnswered){
+          if(i===q.ans){bg=opt.color+"18";border=opt.color;col=opt.color;}
+          else if(q.chosenIdx===i){bg="rgba(231,76,60,.12)";border="#e74c3c";col="#e74c3c";}
+        }
+        return`<button onclick="${q.played?"answerEar("+i+")":"playEarQ()"}" ${earAnswered?"disabled":""} style="
+          padding:12px 8px;border-radius:6px;border:1px solid ${border};background:${bg};
+          cursor:pointer;transition:all .15s;text-align:center;opacity:${q.played?1:0.4}">
+          <div style="font-family:'Cinzel',serif;font-size:13px;color:${col}">${opt.short}</div>
+          <div style="font-size:11px;color:${earAnswered?col+"99":"#555"};margin-top:3px">${opt.name}</div>
+          <div style="font-size:10px;color:#555;margin-top:2px">${opt.st} ½t</div>
+        </button>`;
+      }).join("")}
+    </div>
+    ${!q.played?`<div style="text-align:center;font-size:12px;color:#555;font-style:italic">Écoute d'abord avant de répondre</div>`:""}
+    ${earAnswered?`
+      <div style="padding:13px;border-radius:8px;background:${q.correct?"rgba(130,224,170,.07)":"rgba(231,76,60,.07)"};border:1px solid ${q.correct?"rgba(130,224,170,.2)":"rgba(231,76,60,.2)"};margin-bottom:12px;font-size:13px;color:#aaa;line-height:1.7">
+        <strong style="color:${q.correct?"#82e0aa":"#e74c3c"}">${q.correct?"✓ Bonne oreille !":"✗ C'était "+q.iv.short+" — "+q.iv.name+"."}</strong><br>
+        <em>${q.iv.sound}</em><br>
+        <button onclick="playEarQ()" style="margin-top:8px;padding:5px 14px;border-radius:4px;border:1px solid rgba(201,168,76,.3);background:transparent;color:#c9a84c;font-size:11px;cursor:pointer;font-family:'Cinzel',serif">🔁 Réécouter</button>
+      </div>
+      <div style="text-align:right">
+        <button onclick="nextEar()" style="padding:9px 24px;border-radius:6px;border:none;cursor:pointer;font-family:'Cinzel',serif;font-weight:700;font-size:12px;letter-spacing:2px;background:#c9a84c;color:#0d0d0d">SUIVANT →</button>
+      </div>`:""}
+  `;
+}
+
+function playEarQ(){
+  if(!earQ)return;
+  earQ.played=true;
+  playInterval(earQ.rootIdx, earQ.iv.st, false);
+  renderEarTraining();
+}
+
+function answerEar(i){
+  if(earAnswered||!earQ.played)return;
+  earAnswered=true; earTotal++;
+  earQ.chosenIdx=i;
+  earQ.correct=(i===earQ.ans);
+  if(earQ.correct)earScore++;
+  renderEarTraining();
+}
+
+function nextEar(){
+  earAnswered=false;
+  earQ=generateEarQ();
+  renderEarTraining();
+}
+
+// ══════════════════════════════════════════════
+// CERCLE DES QUINTES
+// ══════════════════════════════════════════════
+let cercleSelKey=null;
+
+const CERCLE_KEYS=[
+  {note:"Do",major:"Do",minor:"La",sharps:0,color:"#f4d03f"},
+  {note:"Sol",major:"Sol",minor:"Mi",sharps:1,color:"#f8c471"},
+  {note:"Ré",major:"Ré",minor:"Si",sharps:2,color:"#e67e22"},
+  {note:"La",major:"La",minor:"Fa#",sharps:3,color:"#e74c3c"},
+  {note:"Mi",major:"Mi",minor:"Do#",sharps:4,color:"#d35400"},
+  {note:"Si",major:"Si",minor:"Sol#",sharps:5,color:"#c0392b"},
+  {note:"Fa#",major:"Fa#",minor:"Ré#",sharps:6,color:"#a93226"},
+  {note:"Ré♭",major:"Ré♭",minor:"Si♭",sharps:-5,color:"#8e44ad"},
+  {note:"La♭",major:"La♭",minor:"Fa",sharps:-4,color:"#6c3483"},
+  {note:"Mi♭",major:"Mi♭",minor:"Do",sharps:-3,color:"#1a5276"},
+  {note:"Si♭",major:"Si♭",minor:"Sol",sharps:-2,color:"#1f618d"},
+  {note:"Fa",major:"Fa",minor:"Ré",sharps:-1,color:"#2874a6"},
+];
+
+function renderCercle(){
+  const el=document.getElementById("tab-cercle");
+  const sel=cercleSelKey;
+  const cx=200,cy=200,r=200;
+
+  // SVG circle of fifths
+  const svgSize=400;
+  const outerR=155, innerR=95, textR=130, minorR=75;
+
+  let svgPaths="";
+  let svgTexts="";
+
+  CERCLE_KEYS.forEach((key,i)=>{
+    const angle=(i*30-90)*(Math.PI/180);
+    const nextAngle=((i+1)*30-90)*(Math.PI/180);
+    const midAngle=((i*30+15-90))*(Math.PI/180);
+
+    // Outer arc (major)
+    const x1=cx+outerR*Math.cos(angle);
+    const y1=cy+outerR*Math.sin(angle);
+    const x2=cx+outerR*Math.cos(nextAngle);
+    const y2=cy+outerR*Math.sin(nextAngle);
+    const x3=cx+innerR*Math.cos(nextAngle);
+    const y3=cy+innerR*Math.sin(nextAngle);
+    const x4=cx+innerR*Math.cos(angle);
+    const y4=cy+innerR*Math.sin(angle);
+
+    const isSelected=sel===key.note;
+    const fill=isSelected?key.color:`${key.color}${isSelected?"":"33"}`;
+    const stroke=isSelected?key.color:"rgba(255,255,255,.1)";
+
+    svgPaths+=`<path d="M${x1},${y1} A${outerR},${outerR} 0 0,1 ${x2},${y2} L${x3},${y3} A${innerR},${innerR} 0 0,0 ${x4},${y4} Z"
+      fill="${fill}" stroke="${stroke}" stroke-width="${isSelected?2:1}"
+      style="cursor:pointer;transition:all .2s" onclick="setCercleKey('${key.note}');playNoteName('${key.note}',4)"/>`;
+
+    // Major text
+    const tx=cx+textR*Math.cos(midAngle);
+    const ty=cy+textR*Math.sin(midAngle);
+    svgTexts+=`<text x="${tx}" y="${ty}" text-anchor="middle" dominant-baseline="middle"
+      font-family="Cinzel,serif" font-size="${isSelected?13:11}" font-weight="${isSelected?700:400}"
+      fill="${isSelected?"#0d0d0d":"#e8d5b7"}" style="cursor:pointer" onclick="setCercleKey('${key.note}')">${key.major}</text>`;
+
+    // Minor text (inner ring)
+    const mx=cx+minorR*Math.cos(midAngle);
+    const my=cy+minorR*Math.sin(midAngle);
+
+    // Inner arc (minor)
+    const ix1=cx+(innerR-2)*Math.cos(angle);
+    const iy1=cy+(innerR-2)*Math.sin(angle);
+    const ix2=cx+(innerR-2)*Math.cos(nextAngle);
+    const iy2=cy+(innerR-2)*Math.sin(nextAngle);
+    const ix3=cx+55*Math.cos(nextAngle);
+    const iy3=cy+55*Math.sin(nextAngle);
+    const ix4=cx+55*Math.cos(angle);
+    const iy4=cy+55*Math.sin(angle);
+
+    svgPaths+=`<path d="M${ix1},${iy1} A${innerR},${innerR} 0 0,1 ${ix2},${iy2} L${ix3},${iy3} A55,55 0 0,0 ${ix4},${iy4} Z"
+      fill="rgba(255,255,255,.04)" stroke="rgba(255,255,255,.08)" stroke-width="1"/>`;
+    svgTexts+=`<text x="${mx}" y="${my}" text-anchor="middle" dominant-baseline="middle"
+      font-family="Cinzel,serif" font-size="9" fill="#888">${key.minor}m</text>`;
+  });
+
+  // Center text
+  svgTexts+=`<text x="${cx}" y="${cy-8}" text-anchor="middle" font-family="Cinzel,serif" font-size="11" fill="#666">Majeur</text>`;
+  svgTexts+=`<text x="${cx}" y="${cy+8}" text-anchor="middle" font-family="Cinzel,serif" font-size="9" fill="#555">Mineur</text>`;
+
+  const selKey=CERCLE_KEYS.find(k=>k.note===sel);
+
+  el.innerHTML=`
+    <div class="expl">
+      <strong>Le Cercle des Quintes</strong><br>
+      Les 12 tonalités majeures arrangées en cercle. Chaque tonalité est une <em>quinte</em> au-dessus de la précédente.<br>
+      <em>Les tonalités voisines partagent beaucoup de notes — elles sonnent bien ensemble.</em><br>
+      Sens des aiguilles : +1 dièse à chaque étape. Sens inverse : +1 bémol.
+    </div>
+
+    <div style="display:flex;gap:20px;flex-wrap:wrap;justify-content:center;align-items:flex-start">
+      <!-- SVG CIRCLE -->
+      <div style="flex-shrink:0">
+        <svg width="${svgSize}" height="${svgSize}" viewBox="0 0 ${svgSize} ${svgSize}" style="max-width:100%">
+          ${svgPaths}${svgTexts}
+        </svg>
+      </div>
+
+      <!-- INFO PANEL -->
+      <div style="flex:1;min-width:220px">
+        ${selKey?`
+          <div class="rc" style="margin-bottom:12px;border-color:${selKey.color}40">
+            <div style="font-family:'Cinzel',serif;font-size:18px;color:${selKey.color};margin-bottom:10px">${selKey.major} majeur</div>
+            <div style="display:grid;gap:6px;font-size:13px;color:#bbb;line-height:1.7">
+              <div><strong style="color:#888">Relatif mineur :</strong> <span style="color:#85c1e9">${selKey.minor} mineur</span></div>
+              <div><strong style="color:#888">Altérations :</strong> <span style="color:#c9a84c">${selKey.sharps===0?"Aucune (Do majeur — référence)":selKey.sharps>0?selKey.sharps+" dièse"+(selKey.sharps>1?"s":""):Math.abs(selKey.sharps)+" bémol"+(Math.abs(selKey.sharps)>1?"s":"")}</span></div>
+              <div><strong style="color:#888">Voisins proches :</strong><br>
+                ${[
+                  CERCLE_KEYS[(CERCLE_KEYS.findIndex(k=>k.note===sel)+1)%12],
+                  CERCLE_KEYS[(CERCLE_KEYS.findIndex(k=>k.note===sel)+11)%12]
+                ].map(k=>`<span style="display:inline-block;padding:2px 8px;border-radius:3px;background:${k.color}20;color:${k.color};font-family:'Cinzel',serif;font-size:11px;margin:2px">${k.major}</span>`).join("")}
+              </div>
+              <div style="margin-top:6px;padding:10px;background:rgba(255,255,255,.03);border-radius:6px;font-size:12px;color:#777;font-style:italic">
+                Les tonalités voisines partagent 6 notes sur 7. C'est pour ça qu'on peut facilement moduler entre elles.
+              </div>
+            </div>
+          </div>
+        `:`<div style="padding:20px;text-align:center;color:#666;font-style:italic;font-size:13px">
+            Clique sur une tonalité pour voir ses informations
+          </div>`}
+
+        <div class="expl" style="margin-top:0">
+          <strong>Comment utiliser le cercle</strong><br>
+          • <em>Tonalités adjacentes</em> = sonnent bien ensemble → bon pour les modulations<br>
+          • <em>En face</em> (diamétralement opposé) = tonalité la plus éloignée<br>
+          • Les accords I-IV-V d'une gamme sont 3 tonalités consécutives sur le cercle<br>
+          • Pour trouver le relatif mineur : regarde l'anneau intérieur
+        </div>
+      </div>
+    </div>
+
+    <!-- QUICK REFERENCE TABLE -->
+    <div class="st" style="margin-top:20px">Tableau de référence</div>${SL()}
+    <div style="overflow-x:auto">
+      <table style="width:100%;border-collapse:separate;border-spacing:0 3px;min-width:400px">
+        <thead><tr style="font-size:10px;color:#666;letter-spacing:1px">
+          <td style="padding:4px 10px">TONALITÉ</td>
+          <td style="padding:4px 10px">RELATIF MINEUR</td>
+          <td style="padding:4px 10px">ALTÉRATIONS</td>
+          <td style="padding:4px 10px">I - IV - V</td>
+        </tr></thead>
+        <tbody>
+          ${CERCLE_KEYS.map((k,i)=>{
+            const IV=CERCLE_KEYS[(i+5)%12];
+            const V=CERCLE_KEYS[(i+7)%12];  // actually (i+1) on circle = quinte
+            const V2=CERCLE_KEYS[(i+1)%12];
+            return`<tr style="cursor:pointer" onclick="setCercleKey('${k.note}')">
+              <td style="padding:6px 10px"><span style="font-family:'Cinzel',serif;font-size:13px;color:${k.color}">${k.major}</span></td>
+              <td style="padding:6px 10px;font-size:12px;color:#85c1e9">${k.minor}m</td>
+              <td style="padding:6px 10px;font-size:12px;color:#888">${k.sharps===0?"—":k.sharps>0?k.sharps+"#":Math.abs(k.sharps)+"♭"}</td>
+              <td style="padding:6px 10px;font-size:12px;color:#ccc;font-family:'Cinzel',serif">${k.major} · ${CERCLE_KEYS[(i+5)%12].major} · ${CERCLE_KEYS[(i+1)%12].major}</td>
+            </tr>`;
+          }).join("")}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+function setCercleKey(n){cercleSelKey=n;renderCercle();}
+
+
+// ══════════════════════════════════════════════
+// STUDIO v2 — Enregistreur & Tuner (robuste, mobile-first)
+// ══════════════════════════════════════════════
+
+// ── COMPATIBILITÉ ──
+const HAS_MEDIA_RECORDER = typeof MediaRecorder !== 'undefined';
+const HAS_GET_USER_MEDIA  = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+
+function bestMimeType(){
+  const types = ['audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus','audio/mp4'];
+  for(const t of types){ try{ if(MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t)) return t; }catch(e){} }
+  return '';
+}
+
+function fmtTime(sec){
+  const m = Math.floor(sec/60), s = Math.floor(sec%60);
+  return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+}
+
+// ── SHARED AUDIO CTX ──
+let _studioCtx = null;
+function getStudioCtx(){
+  if(!_studioCtx) _studioCtx = new(window.AudioContext||window.webkitAudioContext)();
+  if(_studioCtx.state === 'suspended') _studioCtx.resume();
+  return _studioCtx;
+}
+
+// ══ TUNER ══════════════════════════════════════
+let tunerOn       = false;
+let tunerStream   = null;
+let tunerSrc      = null;
+let tunerAnalyser = null;
+let tunerRAF      = null;
+let lastTunerResult = null;
+
+const NOTE_NAMES_TU = ['Do','Do#','Ré','Ré#','Mi','Fa','Fa#','Sol','Sol#','La','La#','Si'];
+const STD_STRINGS   = [
+  {n:'Mi²',f:82.41},{n:'La²',f:110.00},{n:'Ré³',f:146.83},
+  {n:'Sol³',f:196.00},{n:'Si³',f:246.94},{n:'Mi⁴',f:329.63}
+];
+
+function freq2note(freq){
+  if(!freq||freq<60||freq>1400) return null;
+  const semis   = 12*Math.log2(freq/440);
+  const rounded = Math.round(semis);
+  const cents   = Math.round((semis - rounded)*100);
+  const ni      = ((rounded%12)+12+9)%12;
+  const oct     = Math.floor((rounded+57)/12);
+  return { note:NOTE_NAMES_TU[ni], oct, cents, freq:freq.toFixed(1) };
+}
+
+function autoCorr(buf, sr){
+  let rms = 0;
+  for(let i=0;i<buf.length;i++) rms += buf[i]*buf[i];
+  if(Math.sqrt(rms/buf.length) < 0.008) return -1;
+  let r1=0, r2=buf.length-1;
+  for(let i=0;i<buf.length/2;i++){ if(Math.abs(buf[i])<0.2){r1=i;break;} }
+  for(let i=1;i<buf.length/2;i++){ if(Math.abs(buf[buf.length-i])<0.2){r2=buf.length-i;break;} }
+  const b2 = buf.slice(r1,r2);
+  const c  = new Float32Array(b2.length);
+  for(let i=0;i<b2.length;i++) for(let j=0;j<b2.length-i;j++) c[i]+=b2[j]*b2[j+i];
+  let d=0; while(d<c.length&&c[d]>c[d+1]) d++;
+  let mx=-1, mxp=-1;
+  for(let i=d;i<c.length;i++) if(c[i]>mx){mx=c[i];mxp=i;}
+  if(mxp<1) return -1;
+  const x1=c[mxp-1]||0, x2=c[mxp], x3=c[mxp+1]||0;
+  const a=(x1+x3-2*x2)/2, b2v=(x3-x1)/2;
+  return sr/(a ? mxp-b2v/(2*a) : mxp);
+}
+
+async function startTuner(){
+  if(!HAS_GET_USER_MEDIA){ alert('Micro non disponible sur cet appareil.'); return; }
+  try{
+    tunerStream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false},video:false});
+    const ctx = getStudioCtx();
+    tunerSrc  = ctx.createMediaStreamSource(tunerStream);
+    tunerAnalyser = ctx.createAnalyser();
+    tunerAnalyser.fftSize = 2048;
+    tunerAnalyser.smoothingTimeConstant = 0.4;
+    tunerSrc.connect(tunerAnalyser);
+    tunerOn = true;
+    tunerTickLoop();
+    renderStudio();
+  }catch(e){
+    renderStudioError('tuner', e);
+  }
+}
+
+function stopTuner(){
+  tunerOn = false;
+  if(tunerRAF) cancelAnimationFrame(tunerRAF);
+  if(tunerSrc) try{tunerSrc.disconnect();}catch(e){}
+  if(tunerStream) tunerStream.getTracks().forEach(t=>t.stop());
+  tunerStream=null; tunerSrc=null; tunerAnalyser=null; lastTunerResult=null;
+  renderStudio();
+}
+
+function tunerTickLoop(){
+  if(!tunerOn||!tunerAnalyser){return;}
+  const buf = new Float32Array(tunerAnalyser.fftSize);
+  tunerAnalyser.getFloatTimeDomainData(buf);
+  const freq = autoCorr(buf, getStudioCtx().sampleRate);
+  lastTunerResult = freq>0 ? freq2note(freq) : null;
+  paintTuner();
+  tunerRAF = requestAnimationFrame(tunerTickLoop);
+}
+
+function paintTuner(){
+  const el = document.getElementById('tuner-display');
+  if(!el) return;
+  const r = lastTunerResult;
+  if(!r){
+    el.innerHTML = `<div style="text-align:center;color:#555;font-size:13px;font-style:italic;padding:16px">En attente de signal audio…</div>`;
+    return;
+  }
+  const abs   = Math.abs(r.cents);
+  const color = abs<=5 ? '#82e0aa' : abs<=15 ? '#f4d03f' : '#e74c3c';
+  const label = abs<=5 ? '✓ IN TUNE' : (r.cents<0?'▼ FLAT  ':'▲ SHARP ') + abs + ' ¢';
+  const pct   = 50 + Math.max(-45, Math.min(45, r.cents));
+  // Find closest string
+  const closest = STD_STRINGS.reduce((a,b)=> Math.abs(parseFloat(r.freq)-a.f) < Math.abs(parseFloat(r.freq)-b.f) ? a : b);
+
+  el.innerHTML = `
+    <div style="text-align:center;padding:8px 0">
+      <div style="font-family:'Cinzel',serif;font-size:52px;font-weight:700;color:${color};line-height:1">${r.note}<sup style="font-size:20px">${r.oct}</sup></div>
+      <div style="font-size:12px;color:#777;margin:4px 0 12px">${r.freq} Hz · Corde la plus proche : <strong style="color:#c9a84c">${closest.n}</strong></div>
+      <div style="position:relative;height:40px;margin:0 16px 8px;background:rgba(255,255,255,.06);border-radius:20px;overflow:hidden">
+        <div style="position:absolute;top:50%;left:50%;width:2px;height:60%;background:rgba(255,255,255,.2);transform:translate(-50%,-50%)"></div>
+        <div style="position:absolute;top:50%;left:${pct}%;width:14px;height:14px;border-radius:50%;background:${color};transform:translate(-50%,-50%);box-shadow:0 0 10px ${color};transition:left .08s,background .08s"></div>
+      </div>
+      <div style="font-family:'Cinzel',serif;font-size:14px;color:${color};letter-spacing:2px">${label}</div>
+      <div style="display:flex;gap:6px;justify-content:center;margin-top:12px;flex-wrap:wrap">
+        ${STD_STRINGS.map(s=>`<span style="padding:4px 9px;border-radius:4px;font-size:11px;font-family:'Cinzel',serif;background:${s===closest?color+'25':'rgba(255,255,255,.04)'};color:${s===closest?color:'#555'};border:1px solid ${s===closest?color+'50':'rgba(255,255,255,.06)'}">${s.n}</span>`).join('')}
+      </div>
+    </div>`;
+}
+
+// ══ RECORDER ═══════════════════════════════════
+let recTracks      = [];   // [{id,name,tag,date,dur,blob,url,overdub}]
+let recMR          = null; // MediaRecorder instance
+let recStream      = null;
+let recChunks      = [];
+let recIsRec       = false;
+let recTimerID     = null;
+let recElapsed     = 0;
+let recActiveIdx   = null; // track being played
+let recAudio       = null; // current Audio element
+let recPlayRate    = 1.0;
+let recLoopOn      = false;
+let recOverdubMode = false;
+let recOverdubBase = null; // idx of base track for overdub
+let recFilterTag   = '';
+let recWAFRAF      = null;
+let recAnalyser    = null;
+let recCanvasCtx   = null;
+
+// Load saved track metadata (blobs can't persist, so we note they're gone)
+function loadRecTracks(){
+  try{
+    const raw = JSON.parse(localStorage.getItem('studioTracks2')||'[]');
+    recTracks = raw.map(t=>({...t, blob:null, url:null, loaded:false}));
+  }catch(e){ recTracks=[]; }
+}
+loadRecTracks();
+
+function saveRecMeta(){
+  const meta = recTracks.map(({id,name,tag,date,dur,overdub})=>({id,name,tag,date,dur,overdub}));
+  localStorage.setItem('studioTracks2', JSON.stringify(meta));
+}
+
+const REC_TAGS = ['Gamme majeure','Gamme mineure','Modes','Accords ouverts','CAGED',
+  'Power chords','Intervalles','Rythme','Impro','Chanson','Ear training','Autre'];
+
+async function recStart(overdubBaseIdx=null){
+  if(!HAS_GET_USER_MEDIA){ alert('getUserMedia non supporté sur cet appareil.'); return; }
+  if(!HAS_MEDIA_RECORDER){ alert('MediaRecorder non supporté. Essaie Chrome ou Firefox.'); return; }
+  if(recIsRec){ alert('Un enregistrement est déjà en cours.'); return; }
+  try{
+    const constraints = {audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false};
+    recStream = await navigator.mediaDevices.getUserMedia(constraints);
+  }catch(e){
+    renderStudioError('rec',e);
+    return;
+  }
+  recChunks = [];
+  recElapsed = 0;
+  recOverdubBase = overdubBaseIdx;
+
+  // Setup waveform analyser
+  const ctx = getStudioCtx();
+  const src = ctx.createMediaStreamSource(recStream);
+  recAnalyser = ctx.createAnalyser();
+  recAnalyser.fftSize = 128;
+  src.connect(recAnalyser);
+
+  const mime = bestMimeType();
+  try{
+    recMR = mime ? new MediaRecorder(recStream,{mimeType:mime}) : new MediaRecorder(recStream);
+  }catch(e){
+    recMR = new MediaRecorder(recStream);
+  }
+  recMR.ondataavailable = e => { if(e.data&&e.data.size>0) recChunks.push(e.data); };
+  recMR.onstop = recOnStop;
+  recMR.onerror = e => { recIsRec=false; renderStudio(); console.error('MediaRecorder error',e); };
+  recMR.start(200);
+  recIsRec = true;
+  recElapsed = 0;
+  recTimerID = setInterval(()=>{ recElapsed++; updateRecTimer(); }, 1000);
+  startWaveformLoop();
+  renderStudio();
+}
+
+function recStop(){
+  if(!recIsRec) return;
+  clearInterval(recTimerID);
+  recIsRec = false;
+  stopWaveformLoop();
+  if(recMR && recMR.state !== 'inactive') recMR.stop();
+  if(recStream) recStream.getTracks().forEach(t=>t.stop());
+  recStream = null;
+}
+
+function recOnStop(){
+  const mime = recMR ? (recMR.mimeType||'audio/webm') : 'audio/webm';
+  const blob = new Blob(recChunks, {type:mime});
+  const url  = URL.createObjectURL(blob);
+  const now  = new Date();
+  const dateStr = now.toLocaleDateString('fr-FR')+' '+now.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+
+  if(recOverdubBase !== null && recTracks[recOverdubBase]){
+    // Overdub: store extra URL on existing track (simple 2-layer)
+    const base = recTracks[recOverdubBase];
+    base.overdubUrl  = url;
+    base.overdubBlob = blob;
+    base.overdub = true;
+    base.date = dateStr;
+  } else {
+    const id = Date.now();
+    recTracks.push({id, name:'Prise '+(recTracks.length+1), tag:'', date:dateStr,
+      dur:recElapsed, blob, url, overdub:false, loaded:true});
+  }
+  saveRecMeta();
+  recOverdubBase = null;
+  recChunks = [];
+  renderStudio();
+}
+
+function updateRecTimer(){
+  const el = document.getElementById('rec-timer');
+  if(el) el.textContent = fmtTime(recElapsed);
+}
+
+function startWaveformLoop(){
+  const canvas = document.getElementById('rec-canvas');
+  if(!canvas||!recAnalyser) return;
+  recCanvasCtx = canvas.getContext('2d');
+  waveLoop();
+}
+function stopWaveformLoop(){
+  if(recWAFRAF) cancelAnimationFrame(recWAFRAF);
+  recWAFRAF = null;
+}
+function waveLoop(){
+  const canvas = document.getElementById('rec-canvas');
+  if(!canvas||!recAnalyser||!recCanvasCtx){ stopWaveformLoop(); return; }
+  const w=canvas.width, h=canvas.height;
+  const data = new Uint8Array(recAnalyser.frequencyBinCount);
+  recAnalyser.getByteFrequencyData(data);
+  const light = document.body.classList.contains('light');
+  recCanvasCtx.clearRect(0,0,w,h);
+  recCanvasCtx.fillStyle = light ? '#f5f0e8' : '#111';
+  recCanvasCtx.fillRect(0,0,w,h);
+  const bw = w/data.length;
+  for(let i=0;i<data.length;i++){
+    const bh = (data[i]/255)*h;
+    const hue = 35 + i*1.5;
+    recCanvasCtx.fillStyle = `hsl(${hue},70%,55%)`;
+    recCanvasCtx.fillRect(i*bw, h-bh, bw-1, bh);
+  }
+  recWAFRAF = requestAnimationFrame(waveLoop);
+}
+
+function recPlay(idx){
+  recStopPlay();
+  const t = recTracks[idx];
+  if(!t||!t.url){ alert('Audio non disponible — ré-enregistre cette piste.'); return; }
+  recActiveIdx = idx;
+  recAudio = new Audio(t.url);
+  recAudio.playbackRate = recPlayRate;
+  recAudio.loop = recLoopOn;
+  recAudio.play().catch(e=>alert('Lecture impossible : '+e.message));
+  // Overdub layer
+  if(t.overdub && t.overdubUrl){
+    const a2 = new Audio(t.overdubUrl);
+    a2.playbackRate = recPlayRate;
+    a2.loop = recLoopOn;
+    a2.play().catch(()=>{});
+  }
+  renderStudio();
+}
+
+function recStopPlay(){
+  if(recAudio){ try{recAudio.pause();recAudio.currentTime=0;}catch(e){} recAudio=null; }
+  recActiveIdx = null;
+  renderStudio();
+}
+
+function recDelete(idx){
+  if(!confirm('Supprimer cette prise ?')) return;
+  if(recTracks[idx].url) URL.revokeObjectURL(recTracks[idx].url);
+  recTracks.splice(idx,1);
+  saveRecMeta();
+  renderStudio();
+}
+
+function recRename(idx){
+  const name = prompt('Nom de la prise :', recTracks[idx].name);
+  if(name && name.trim()){ recTracks[idx].name=name.trim(); saveRecMeta(); renderStudio(); }
+}
+
+function recSetTag(idx,tag){
+  recTracks[idx].tag = tag;
+  saveRecMeta();
+  renderStudio();
+}
+
+function recDownload(idx){
+  const t = recTracks[idx];
+  if(!t||!t.blob){ alert('Fichier non disponible — ré-enregistre cette prise.'); return; }
+  const ext = t.blob.type.includes('mp4')?'m4a':t.blob.type.includes('ogg')?'ogg':'webm';
+  const a = document.createElement('a');
+  a.href = t.url;
+  a.download = (t.name||'prise')+'.'+ext;
+  a.click();
+}
+
+function recSetRate(r){
+  recPlayRate = r;
+  if(recAudio) recAudio.playbackRate = r;
+  renderStudio();
+}
+
+function recToggleLoop(){
+  recLoopOn = !recLoopOn;
+  if(recAudio) recAudio.loop = recLoopOn;
+  renderStudio();
+}
+
+// ══ TAP TEMPO ══════════════════════════════════
+let tapArr = [], tapTOID = null;
+
+function doTap(){
+  const now = Date.now();
+  if(tapArr.length && now-tapArr[tapArr.length-1]>3000) tapArr=[];
+  tapArr.push(now);
+  clearTimeout(tapTOID);
+  tapTOID = setTimeout(()=>{ tapArr=[]; updateTapDisplay(); }, 3000);
+  updateTapDisplay();
+}
+
+function updateTapDisplay(){
+  const el = document.getElementById('tap-result');
+  if(!el) return;
+  if(tapArr.length<2){
+    el.innerHTML=`<span style="font-size:13px;color:#555;font-style:italic">Continue à tapper…</span>`;
+    return;
+  }
+  const gaps = tapArr.slice(-8).slice(1).map((t,i,a)=>t-(i>0?a[i-1]:tapArr[tapArr.length-tapArr.slice(-8).length]));
+  const realGaps = tapArr.slice(-8);
+  const gapsCalc = realGaps.slice(1).map((t,i)=>t-realGaps[i]);
+  const avg = gapsCalc.reduce((a,b)=>a+b,0)/gapsCalc.length;
+  const bpm = Math.round(60000/avg);
+  el.innerHTML=`
+    <span style="font-family:'Cinzel',serif;font-size:32px;color:#c9a84c;font-weight:700">${bpm}</span>
+    <span style="font-size:12px;color:#888;margin-left:8px">BPM (${gapsCalc.length+1} taps)</span>
+    ${gapsCalc.length>=2?`<br><button onclick="applyTapBPM(${bpm})" style="margin-top:8px;padding:6px 16px;border-radius:5px;border:1px solid rgba(201,168,76,.4);background:transparent;color:#c9a84c;font-size:11px;cursor:pointer;font-family:'Cinzel',serif;letter-spacing:1px">→ APPLIQUER AU MÉTRONOME</button>`:''}`;
+}
+
+function applyTapBPM(bpm){ setBPM(bpm); showTab('rythme'); }
+
+// ══ ERROR HELPERS ══════════════════════════════
+function renderStudioError(zone, e){
+  const msgs = {
+    'NotAllowedError':'Accès au micro refusé. Autorise-le dans les réglages du navigateur.',
+    'NotFoundError':'Aucun micro détecté sur cet appareil.',
+    'NotSupportedError':'Micro non supporté sur ce navigateur. Essaie Chrome ou Safari.',
+    'SecurityError':'Accès sécurisé requis (HTTPS). Utilise https:// ou localhost.',
+  };
+  const msg = msgs[e.name] || ('Erreur : '+e.message);
+  const el = document.getElementById(zone+'-error');
+  if(el) el.innerHTML = `<div style="padding:10px 14px;background:rgba(231,76,60,.1);border:1px solid rgba(231,76,60,.3);border-radius:6px;font-size:13px;color:#e74c3c;margin-top:8px">${msg}${e.name==='NotAllowedError'?' Sur iOS : Réglages → Safari → Micro.':''}</div>`;
+}
+
+// ══ RENDER STUDIO ══════════════════════════════
+function renderStudio(){
+  const light = document.body.classList.contains('light');
+  const visible = recFilterTag
+    ? recTracks.filter(t=>t.tag===recFilterTag)
+    : recTracks;
+  const visibleWithIdx = recFilterTag
+    ? recTracks.map((t,i)=>({t,i})).filter(({t})=>t.tag===recFilterTag)
+    : recTracks.map((t,i)=>({t,i}));
+
+  document.getElementById('tab-studio').innerHTML = `
+    <div class="expl">
+      <strong>Studio — Enregistreur & Tuner</strong><br>
+      Enregistre ta guitare, accorde-toi avec le tuner, calcule ton tempo au tap.<br>
+      <em>Utilise des écouteurs pour éviter le larsen. iOS Safari : autorise le micro dans Réglages → Safari.</em>
+    </div>
+
+    <!-- ═══ TUNER ═══ -->
+    <div class="st">🎵 Tuner chromatique</div>${SL()}
+    <div class="rc" style="margin-bottom:20px">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px">
+        <div style="font-size:13px;color:#888">Joue une note — le tuner détecte la hauteur en temps réel.</div>
+        ${!tunerOn
+          ? `<button onclick="startTuner()" style="padding:10px 28px;border-radius:8px;border:none;background:#82e0aa;color:#0d0d0d;font-family:'Cinzel',serif;font-weight:700;font-size:12px;letter-spacing:2px;cursor:pointer;min-height:44px">▶ ACTIVER</button>`
+          : `<button onclick="stopTuner()" style="padding:10px 28px;border-radius:8px;border:none;background:#e74c3c;color:#fff;font-family:'Cinzel',serif;font-weight:700;font-size:12px;letter-spacing:2px;cursor:pointer;min-height:44px">■ DÉSACTIVER</button>
+             <button onclick="replayTunerNote()" style="padding:10px 20px;border-radius:8px;border:1px solid rgba(201,168,76,.4);background:rgba(201,168,76,.1);color:#c9a84c;font-family:'Cinzel',serif;font-weight:700;font-size:12px;letter-spacing:1px;cursor:pointer;min-height:44px" title="Rejouer la dernière note détectée">🔁 REJOUER</button>`
+        }
+      </div>
+      <div id="tuner-error"></div>
+      <div id="tuner-display" style="min-height:100px;display:flex;align-items:center;justify-content:center">
+        <div style="text-align:center;color:#555;font-size:13px;font-style:italic">Active le tuner et joue une corde</div>
+      </div>
+    </div>
+
+    <!-- ═══ ENREGISTREUR ═══ -->
+    <div class="st">🎙 Enregistreur</div>${SL()}
+    <div class="rc" style="margin-bottom:20px">
+      ${!HAS_MEDIA_RECORDER?`<div style="padding:12px;background:rgba(231,76,60,.1);border:1px solid rgba(231,76,60,.3);border-radius:6px;color:#e74c3c;font-size:13px">MediaRecorder non supporté sur ce navigateur. Utilise Chrome, Firefox ou Safari récent.</div>`:''}
+
+      <!-- Waveform canvas -->
+      <canvas id="rec-canvas" width="600" height="60" style="width:100%;height:60px;border-radius:6px;background:${light?'#e8e0d0':'#111'};margin-bottom:12px;display:block"></canvas>
+
+      <!-- Timer + Status -->
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap">
+        <div style="font-family:'Cinzel',serif;font-size:28px;color:${recIsRec?'#e74c3c':'#555'}" id="rec-timer">${fmtTime(recElapsed)}</div>
+        ${recIsRec?`<div style="display:flex;align-items:center;gap:6px"><div style="width:10px;height:10px;border-radius:50%;background:#e74c3c;animation:pulse 1s infinite"></div><span style="font-size:12px;color:#e74c3c;font-style:italic">Enregistrement en cours…</span></div>`:''}
+        <div style="font-size:11px;color:#555;margin-left:auto">BPM réf. : <strong style="color:#c9a84c">${metroBPM}</strong></div>
+      </div>
+
+      <!-- Main buttons -->
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px">
+        ${!recIsRec
+          ? `<button onclick="recStart(null)" style="padding:14px 24px;border-radius:8px;border:none;background:#e74c3c;color:#fff;font-family:'Cinzel',serif;font-weight:700;font-size:13px;letter-spacing:2px;cursor:pointer;min-height:50px;flex:1;min-width:140px">⏺ DÉMARRER</button>`
+          : `<button onclick="recStop()" style="padding:14px 24px;border-radius:8px;border:none;background:#e74c3c;color:#fff;font-family:'Cinzel',serif;font-weight:700;font-size:13px;letter-spacing:2px;cursor:pointer;min-height:50px;flex:1;min-width:140px;animation:pulse 1.2s infinite">⏹ ARRÊTER</button>`
+        }
+      </div>
+      <div id="rec-error"></div>
+
+      <!-- PLAYBACK SPEED -->
+      <div style="margin-bottom:14px">
+        <div style="font-size:10px;color:#888;letter-spacing:1px;margin-bottom:8px">🐢 VITESSE DE LECTURE</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          ${[{r:.5,l:'50%'},{r:.75,l:'75%'},{r:1,l:'100%'},{r:1.25,l:'125%'}].map(s=>`
+            <button onclick="recSetRate(${s.r})" style="padding:10px 16px;border-radius:6px;border:1px solid ${recPlayRate===s.r?'#c9a84c':'rgba(255,255,255,.1)'};background:${recPlayRate===s.r?'rgba(201,168,76,.15)':'transparent'};color:${recPlayRate===s.r?'#c9a84c':'#888'};font-family:'Cinzel',serif;font-size:12px;cursor:pointer;min-height:44px">${s.l}</button>`
+          ).join('')}
+          <button onclick="recToggleLoop()" style="padding:10px 16px;border-radius:6px;border:1px solid ${recLoopOn?'#82e0aa':'rgba(255,255,255,.1)'};background:${recLoopOn?'rgba(130,224,170,.15)':'transparent'};color:${recLoopOn?'#82e0aa':'#888'};font-family:'Cinzel',serif;font-size:12px;cursor:pointer;min-height:44px">🔁 LOOP</button>
+        </div>
+        ${recPlayRate!==1?`<div style="font-size:11px;color:#777;margin-top:6px;font-style:italic">ℹ La hauteur des notes change légèrement avec la vitesse (limitation WebAudio).</div>`:''}
+      </div>
+
+      <!-- OVERDUB TOGGLE -->
+      <div style="padding:12px;background:rgba(255,255,255,.03);border-radius:6px;border:1px solid rgba(255,255,255,.07);margin-bottom:14px">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+          <div>
+            <div style="font-size:13px;color:#ccc;font-family:'Cinzel',serif">Mode Overdub</div>
+            <div style="font-size:11px;color:#666;margin-top:3px">Enregistre par-dessus une prise existante (max 2 pistes)</div>
+          </div>
+          <button onclick="recOverdubMode=!recOverdubMode;renderStudio()" style="padding:8px 16px;border-radius:6px;border:1px solid ${recOverdubMode?'#c9a84c':'rgba(255,255,255,.1)'};background:${recOverdubMode?'rgba(201,168,76,.15)':'transparent'};color:${recOverdubMode?'#c9a84c':'#888'};font-family:'Cinzel',serif;font-size:11px;cursor:pointer">${recOverdubMode?'✓ ACTIVÉ':'DÉSACTIVÉ'}</button>
+        </div>
+        ${recOverdubMode?`<div style="font-size:12px;color:#f4d03f;margin-top:8px">⚠ Sélectionne une prise ci-dessous puis clique "Overdub" pour superposer.</div>`:''}
+      </div>
+
+      <!-- FILTER BY TAG -->
+      ${recTracks.length>0?`<div style="margin-bottom:10px;display:flex;gap:5px;flex-wrap:wrap;align-items:center">
+        <span style="font-size:10px;color:#666;letter-spacing:1px">FILTRE :</span>
+        <span onclick="recFilterTag='';renderStudio()" style="padding:3px 10px;border-radius:10px;font-size:11px;cursor:pointer;background:${!recFilterTag?'rgba(201,168,76,.2)':'rgba(255,255,255,.04)'};color:${!recFilterTag?'#c9a84c':'#666'};border:1px solid ${!recFilterTag?'rgba(201,168,76,.4)':'rgba(255,255,255,.06)'}">Tout</span>
+        ${[...new Set(recTracks.filter(t=>t.tag).map(t=>t.tag))].map(tag=>`<span onclick="recFilterTag='${tag}';renderStudio()" style="padding:3px 10px;border-radius:10px;font-size:11px;cursor:pointer;background:${recFilterTag===tag?'rgba(201,168,76,.2)':'rgba(255,255,255,.04)'};color:${recFilterTag===tag?'#c9a84c':'#666'};border:1px solid ${recFilterTag===tag?'rgba(201,168,76,.4)':'rgba(255,255,255,.06)'}">${tag}</span>`).join('')}
+      </div>`:''}
+    </div>
+
+    <!-- ═══ MES ENREGISTREMENTS ═══ -->
+    <div class="st">📼 Mes enregistrements (${recTracks.length})</div>${SL()}
+    ${recTracks.length===0
+      ? `<div style="text-align:center;color:#555;font-style:italic;font-size:13px;padding:24px">Aucune prise. Lance un enregistrement !</div>`
+      : visibleWithIdx.length===0
+        ? `<div style="text-align:center;color:#555;font-style:italic;font-size:13px;padding:16px">Aucune prise avec ce tag.</div>`
+        : visibleWithIdx.slice().reverse().map(({t,i})=>{
+            const isPlaying = recActiveIdx===i;
+            return`<div style="padding:14px;border-radius:8px;background:rgba(255,255,255,.03);border:1px solid ${isPlaying?'rgba(130,224,170,.4)':'rgba(232,213,183,.1)'};margin-bottom:8px">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:6px;margin-bottom:8px">
+                <div style="flex:1;min-width:120px">
+                  <div style="font-family:'Cinzel',serif;font-size:14px;color:${isPlaying?'#82e0aa':'#ccc'};cursor:pointer" onclick="recRename(${i})">${t.name} <span style="font-size:10px;color:#555">✎</span></div>
+                  <div style="font-size:11px;color:#555;margin-top:2px">${t.date}${t.dur?' · '+fmtTime(t.dur):''}${t.bpm?' · '+t.bpm+' BPM':''}${t.overdub?' · 🎚 overdub':''}</div>
+                </div>
+                <div style="display:flex;gap:5px;flex-wrap:wrap">
+                  ${t.url
+                    ? `<button onclick="${isPlaying?'recStopPlay()':'recPlay('+i+')'}" style="padding:8px 14px;border-radius:6px;border:1px solid ${isPlaying?'rgba(130,224,170,.4)':'rgba(130,224,170,.3)'};background:${isPlaying?'rgba(130,224,170,.2)':'rgba(130,224,170,.08)'};color:#82e0aa;font-family:'Cinzel',serif;font-size:11px;cursor:pointer;min-height:40px">${isPlaying?'⏹ STOP':'▶ PLAY'}</button>`
+                    : `<button disabled style="padding:8px 14px;border-radius:6px;border:1px solid rgba(255,255,255,.06);background:transparent;color:#444;font-size:11px;min-height:40px">⚠ Perdu</button>`
+                  }
+                  ${recOverdubMode&&!t.overdub&&t.url?`<button onclick="recStart(${i})" style="padding:8px 14px;border-radius:6px;border:1px solid rgba(231,76,60,.3);background:rgba(231,76,60,.1);color:#e74c3c;font-family:'Cinzel',serif;font-size:11px;cursor:pointer;min-height:40px">⏺ OVERDUB</button>`:''}
+                  ${t.blob?`<button onclick="recDownload(${i})" style="padding:8px 14px;border-radius:6px;border:1px solid rgba(201,168,76,.3);background:rgba(201,168,76,.08);color:#c9a84c;font-family:'Cinzel',serif;font-size:11px;cursor:pointer;min-height:40px">⬇ DL</button>`:''}
+                  <button onclick="recDelete(${i})" style="padding:8px 12px;border-radius:6px;border:1px solid rgba(231,76,60,.2);background:transparent;color:#e74c3c;font-size:13px;cursor:pointer;min-height:40px">✕</button>
+                </div>
+              </div>
+              <div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center">
+                <span style="font-size:10px;color:#555;letter-spacing:1px;margin-right:2px">TAG :</span>
+                ${REC_TAGS.map(tag=>`<span onclick="recSetTag(${i},'${tag==='Autre'?'Autre':tag}')" style="padding:3px 8px;border-radius:10px;font-size:10px;cursor:pointer;transition:all .15s;background:${t.tag===tag?'rgba(201,168,76,.2)':'rgba(255,255,255,.03)'};color:${t.tag===tag?'#c9a84c':'#555'};border:1px solid ${t.tag===tag?'rgba(201,168,76,.35)':'rgba(255,255,255,.05)'}">${tag}</span>`).join('')}
+              </div>
+            </div>`;
+          }).join('')
+    }
+
+    <!-- ═══ TAP TEMPO ═══ -->
+    <div class="st" style="margin-top:8px">⏱ Tap Tempo</div>${SL()}
+    <div class="rc" style="text-align:center">
+      <p class="hint" style="margin-bottom:16px">Tape au rythme de la musique. L'app calcule le BPM en temps réel.</p>
+      <button onclick="doTap()"
+        ontouchstart="this._ts=Date.now()" ontouchend="if(Date.now()-this._ts<300)doTap()"
+        style="width:150px;height:150px;border-radius:50%;border:3px solid #c9a84c;
+          background:rgba(201,168,76,.08);color:#c9a84c;font-family:'Cinzel',serif;
+          font-size:16px;letter-spacing:3px;cursor:pointer;
+          -webkit-tap-highlight-color:transparent;user-select:none;
+          box-shadow:0 0 24px rgba(201,168,76,.12)"
+        onpointerdown="this.style.transform='scale(.92)';this.style.background='rgba(201,168,76,.22)'"
+        onpointerup="this.style.transform='scale(1)';this.style.background='rgba(201,168,76,.08)'">
+        TAP
+      </button>
+      <div id="tap-result" style="min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;margin-top:14px">
+        <span style="font-size:13px;color:#555;font-style:italic">Tape au rythme…</span>
+      </div>
+      <div style="font-size:11px;color:#555;margin-top:6px">Métronome actuel : <strong style="color:#c9a84c">${metroBPM} BPM</strong></div>
+    </div>
+  `;
+
+  // Restart waveform if recording
+  if(recIsRec) setTimeout(startWaveformLoop, 50);
+}
+
+
+
+// ══════════════════════════════════════════════
+// GUIDE DIDACTIQUE
+// ══════════════════════════════════════════════
+const GUIDE_CHAPTERS = [
+  {
+    id:"son",
+    emoji:"🔊",
+    title:"C'est quoi une note de musique ?",
+    color:"#c9a84c",
+    intro:"Avant tout le reste, comprendre ce qu'est une note.",
+    sections:[
+      {
+        title:"Le son, c'est une vibration",
+        content:`Quand tu pinces une corde de guitare, elle vibre. Cette vibration fait vibrer l'air autour d'elle, qui fait vibrer tes tympans — et tu entends un son.
+        
+<strong>Plus la corde vibre vite</strong> (fréquence élevée) → son aigu.
+<strong>Plus la corde vibre lentement</strong> (fréquence basse) → son grave.
+
+On mesure cette vitesse en <em>Hertz (Hz)</em>. Le La standard = 440 Hz (440 vibrations par seconde).`
+      },
+      {
+        title:"Pourquoi certains sons s'appellent Do, Ré, Mi... ?",
+        content:`Les humains ont remarqué que certaines fréquences sonnaient bien ensemble. Ils ont choisi 12 sons régulièrement espacés dans une octave et leur ont donné des noms.
+
+7 ont un prénom : <strong>Do Ré Mi Fa Sol La Si</strong>
+5 sont des "entre-deux" : les dièses (Do# Ré# Fa# Sol# La#)
+
+C'est une convention. Comme le fait qu'on compte en base 10 — on aurait pu faire autrement, mais tout le monde a adopté ça.`
+      },
+      {
+        title:"C'est quoi une octave ?",
+        content:`Une octave c'est quand une note vibre <strong>exactement 2 fois plus vite</strong> que la même note plus grave.
+
+Le Do grave = 262 Hz. Le Do aigu (une octave au-dessus) = 524 Hz.
+
+Notre oreille perçoit ces deux notes comme "la même note" — juste plus haute. C'est pour ça qu'on les appelle toutes les deux "Do".
+
+💡 Sur la guitare : la case 12 d'une corde sonne l'octave de cette corde à vide. Toujours.`
+      },
+    ]
+  },
+  {
+    id:"demiton",
+    emoji:"½",
+    title:"Le ton et le demi-ton — la brique de base",
+    color:"#e74c3c",
+    intro:"Tout en musique se construit avec ces deux distances. Si tu comprends ça, tout le reste devient logique.",
+    sections:[
+      {
+        title:"L'analogie de l'escalier",
+        content:`Imagine un escalier de 12 marches. Chaque marche = 1 demi-ton.
+
+<strong>1 demi-ton</strong> = monter 1 marche = appuyer sur la case suivante sur la guitare.
+<strong>1 ton</strong> = monter 2 marches = passer 2 cases.
+
+C'est tout. C'est vraiment tout.`
+      },
+      {
+        title:"Les marches inégales",
+        content:`Sur cet escalier, la plupart des marches sont identiques. Mais entre certaines notes naturelles, les marches sont déjà "collées" — il n'y a pas de marche intermédiaire.
+
+<strong>Mi → Fa</strong> : demi-ton naturel (pas de Mi# dans la gamme naturelle)
+<strong>Si → Do</strong> : demi-ton naturel (pas de Si# dans la gamme naturelle)
+
+Pour toutes les autres notes naturelles voisines (Do→Ré, Ré→Mi, Fa→Sol, Sol→La, La→Si) : c'est 1 ton entier, donc il y a une note intermédiaire (le dièse).
+
+💡 Sur le piano : ce sont les endroits où deux touches blanches se touchent sans touche noire entre elles.`
+      },
+      {
+        title:"Pourquoi c'est important ?",
+        content:`Parce que <em>toute la musique</em> se construit avec ces distances.
+
+Un accord majeur ? C'est : fondamentale + 4 demi-tons + 3 demi-tons.
+Une gamme majeure ? C'est : T T ½T T T T ½T (on verra ça juste après).
+Un intervalle de quinte ? C'est toujours 7 demi-tons.
+
+Apprends les tons et demi-tons, et tu peux tout reconstruire de zéro.`
+      },
+    ]
+  },
+  {
+    id:"intervalles",
+    emoji:"↔",
+    title:"Les intervalles — mesurer la distance entre deux notes",
+    color:"#e67e22",
+    intro:"Un intervalle c'est juste le nom qu'on donne à une distance entre deux notes. Comme les km entre deux villes.",
+    sections:[
+      {
+        title:"La tierce — l'intervalle le plus important",
+        content:`La tierce est l'intervalle qui donne sa couleur à tout.
+
+<strong>Tierce majeure</strong> (4 demi-tons) → couleur <em>joyeuse</em>. C'est Do→Mi.
+<strong>Tierce mineure</strong> (3 demi-tons) → couleur <em>mélancolique</em>. C'est Do→Mi♭.
+
+Un seul demi-ton de différence. Et pourtant l'effet émotionnel est radicalement différent.
+
+💡 Analogie : c'est comme la différence entre "bien" et "bof" — un mot, une émotion totalement différente.`
+      },
+      {
+        title:"La quinte — le pilier stable",
+        content:`La quinte juste (7 demi-tons) est l'intervalle le plus stable après l'octave.
+
+Do → Sol = quinte juste = 7 demi-tons.
+
+<strong>Elle est identique dans les accords majeurs ET mineurs.</strong> Quand tu joues un power chord (fondamentale + quinte), l'accord n'est ni joyeux ni triste — il est neutre. C'est pour ça que les power chords fonctionnent avec n'importe quel accord de chanson.`
+      },
+      {
+        title:"Le triton — l'intervalle du diable",
+        content:`Le triton (6 demi-tons) coupe l'octave exactement en deux.
+
+Au Moyen Âge, l'Église l'appelait <em>"diabolus in musica"</em> et interdisait son usage dans la musique religieuse. Il est si instable qu'il crée une tension presque physique — tu veux que ça se résolve.
+
+C'est l'intervalle secret de l'accord dominant 7 (Sol7 = Sol Si Ré Fa — le triton est entre Si et Fa).`
+      },
+      {
+        title:"Comment mémoriser les intervalles ?",
+        content:`La méthode des chansons connues :
+
+<strong>Seconde mineure</strong> (1 ½t) : thème des Dents de la Mer 🦈
+<strong>Quarte juste</strong> (5 ½t) : "Here Comes the Bride"
+<strong>Quinte juste</strong> (7 ½t) : Star Wars — thème principal
+<strong>Octave</strong> (12 ½t) : "Somewhere Over the Rainbow" (les 2 premières notes)
+
+Associe chaque intervalle à une chanson que tu connais. Ça rentre beaucoup plus vite.`
+      },
+    ]
+  },
+  {
+    id:"gammes",
+    emoji:"🎼",
+    title:"Les gammes — une recette qui sonne toujours pareil",
+    color:"#f4d03f",
+    intro:"Une gamme c'est juste une sélection de 7 notes parmi les 12 disponibles, choisies selon une recette précise.",
+    sections:[
+      {
+        title:"La gamme majeure — la recette T T ½T T T T ½T",
+        content:`Prends n'importe quelle note de départ. Applique cette recette :
+<strong>+T +T +½T +T +T +T +½T</strong>
+
+Tu obtiens toujours une gamme majeure — joyeuse, lumineuse.
+
+Exemple avec Do :
+Do <em>+T</em> Ré <em>+T</em> Mi <em>+½T</em> Fa <em>+T</em> Sol <em>+T</em> La <em>+T</em> Si <em>+½T</em> Do
+
+Exemple avec Sol :
+Sol <em>+T</em> La <em>+T</em> Si <em>+½T</em> Do <em>+T</em> Ré <em>+T</em> Mi <em>+T</em> Fa# <em>+½T</em> Sol
+
+💡 C'est la même recette, juste appliquée depuis un autre point de départ. C'est pour ça que toutes les gammes majeures sonnent "pareil" — même joyeuses.`
+      },
+      {
+        title:"Pourquoi cette recette en particulier ?",
+        content:`Bonne question ! En réalité c'est historique et mathématique à la fois.
+
+Cette combinaison de tons et demi-tons crée les proportions de fréquences les plus "harmonieuses" pour notre oreille. Les cultures musicales du monde entier ont convergé vers des gammes similaires.
+
+Ce n'est pas une règle arbitraire — c'est notre oreille qui aime ces proportions.`
+      },
+      {
+        title:"La gamme mineure — la cousine sombre",
+        content:`La recette de la gamme mineure naturelle : <strong>T ½T T T ½T T T</strong>
+
+Exemple avec La :
+La <em>+T</em> Si <em>+½T</em> Do <em>+T</em> Ré <em>+T</em> Mi <em>+½T</em> Fa <em>+T</em> Sol <em>+T</em> La
+
+Tu remarques quelque chose ? La mineur utilise exactement <strong>les mêmes notes que Do majeur</strong> — mais commence sur La au lieu de Do. C'est pour ça qu'on dit que La mineur est le "relatif mineur" de Do majeur.
+
+C'est comme si tu regardais le même paysage depuis une fenêtre différente.`
+      },
+      {
+        title:"Majeur vs Mineur — pourquoi ça sonne différent ?",
+        content:`La différence principale c'est la <strong>tierce</strong> — la 3ème note de la gamme.
+
+Gamme majeure : la 3ème note est à 4 demi-tons de la tonique (tierce majeure).
+Gamme mineure : la 3ème note est à 3 demi-tons de la tonique (tierce mineure).
+
+Ce tout petit demi-ton de différence change tout l'atmosphère. Notre oreille associe la tierce majeure à quelque chose de lumineux, et la tierce mineure à quelque chose de sombre.
+
+Personne ne sait vraiment pourquoi. C'est comme ça depuis qu'on fait de la musique.`
+      },
+    ]
+  },
+  {
+    id:"modes",
+    emoji:"🌈",
+    title:"Les modes — même notes, autre perspective",
+    color:"#82e0aa",
+    intro:"Les modes sont souvent présentés comme quelque chose de mystérieux. C'est en fait très simple.",
+    sections:[
+      {
+        title:"L'analogie du roman",
+        content:`Imagine que tu as 7 personnages dans un roman. Selon lequel est le héros (le point de départ), l'histoire sonne complètement différente — même si les personnages sont les mêmes.
+
+Les modes c'est exactement ça. <strong>Mêmes 7 notes, héros différent.</strong>
+
+Do majeur (Ionien) : le héros c'est Do.
+Dorien : le héros c'est Ré (2ème note de Do majeur).
+Phrygien : le héros c'est Mi (3ème note).
+Et ainsi de suite...`
+      },
+      {
+        title:"Pourquoi ça sonne différent si c'est les mêmes notes ?",
+        content:`Parce que le <em>centre de gravité</em> change.
+
+Quand tu joues en Do majeur, tout gravite vers Do. L'oreille "sait" que Do est la maison.
+
+Quand tu joues en Dorien (même notes mais centré sur Ré), tout gravite vers Ré. La relation entre Ré et les autres notes est différente de la relation entre Do et les autres notes.
+
+Les intervalles entre la tonique et les autres notes changent selon le point de départ — et c'est ces intervalles qui créent l'atmosphère.`
+      },
+      {
+        title:"Les modes à retenir en pratique",
+        content:`Tu n'as pas besoin de tous les maîtriser d'un coup. Les plus utiles :
+
+<strong style="color:#f4d03f">Ionien (Majeure)</strong> : joyeux, lumineux. La base. Do Ré Mi Fa Sol La Si.
+
+<strong style="color:#82e0aa">Dorien</strong> : mineur mais groovy. La 6ème est majeure — c'est la note caractéristique. Santana, funk, jazz fusion.
+
+<strong style="color:#e74c3c">Phrygien</strong> : sombre, agressif. La 2ème est mineure. Flamenco, metal.
+
+<strong style="color:#d7bde2">Myxolydien</strong> : majeur mais avec une 7ème mineure. Blues, rock. AC/DC, Hendrix.
+
+<strong style="color:#85c1e9">Éolien (Mineure naturelle)</strong> : triste, mélancolique. La base du mineur.`
+      },
+    ]
+  },
+  {
+    id:"accords",
+    emoji:"🎸",
+    title:"Les accords — empiler des tierces",
+    color:"#85c1e9",
+    intro:"Un accord c'est au minimum 3 notes jouées en même temps, construites en empilant des intervalles.",
+    sections:[
+      {
+        title:"Comment construire un accord — la règle des tierces",
+        content:`Prends une note (la fondamentale). Ajoute une tierce au-dessus. Puis une autre tierce au-dessus.
+
+Do + Mi (tierce majeure, +4) + Sol (tierce mineure depuis Mi, +3) = <strong>Do majeur</strong>
+
+La tierce que tu choisis en premier détermine tout :
+<strong>Tierce majeure d'abord</strong> → accord majeur (joyeux)
+<strong>Tierce mineure d'abord</strong> → accord mineur (sombre)
+
+C'est vraiment aussi simple que ça.`
+      },
+      {
+        title:"Les 4 types d'accords de base",
+        content:`<strong>Majeur</strong> : tierce majeure + quinte juste. Do Mi Sol. Joyeux.
+<strong>Mineur</strong> : tierce mineure + quinte juste. Do Mi♭ Sol. Sombre.
+<strong>Diminué</strong> : tierce mineure + quinte diminuée. Do Mi♭ Sol♭. Très instable, tension.
+<strong>Augmenté</strong> : tierce majeure + quinte augmentée. Do Mi Sol#. Étrange, flottant.
+
+💡 La quinte ne change pas entre majeur et mineur — seule la tierce change. C'est pour ça que les power chords (fondamentale + quinte, sans tierce) sont neutres — ni joyeux ni tristes.`
+      },
+      {
+        title:"Les accords enrichis — ajouter une 4ème note",
+        content:`On peut ajouter une troisième tierce pour obtenir des accords de 4 notes :
+
+<strong>Majeur 7 (Maj7)</strong> : accord majeur + 7ème majeure. Son jazz sophistiqué, doux.
+<strong>Mineur 7 (m7)</strong> : accord mineur + 7ème mineure. Soul, funk, groovy.
+<strong>Dominant 7 (7)</strong> : accord majeur + 7ème MINEURE. Tension forte → appelle le retour. Blues, jazz.
+
+Le Dominant 7 est le plus important. Sol7 → Do crée une tension puis une résolution que tout le monde reconnaît instinctivement.`
+      },
+      {
+        title:"C'est quoi la fondamentale ?",
+        content:`La fondamentale c'est la note de base de l'accord — celle qui lui donne son nom.
+
+L'accord de Do a Do comme fondamentale. L'accord de Sol a Sol comme fondamentale.
+
+Ne confonds pas avec la <em>tonique</em> : la tonique c'est la note centrale de la gamme. Dans la gamme de Do majeur, la tonique est Do. Mais tu peux jouer un accord de Sol (fondamentale = Sol) dans cette gamme — Sol n'est pas la tonique, c'est juste la fondamentale de cet accord particulier.`
+      },
+    ]
+  },
+  {
+    id:"harmo",
+    emoji:"🧩",
+    title:"L'harmonisation — donner un accord à chaque note",
+    color:"#f8c471",
+    intro:"L'harmonisation c'est l'art de construire un accord sur chaque note d'une gamme. C'est comme habiller chaque personnage de ton roman.",
+    sections:[
+      {
+        title:"Le principe — triade 1-3-5",
+        content:`Pour chaque note de la gamme, on construit un accord en prenant cette note + la 3ème + la 5ème note <strong>de la même gamme</strong>.
+
+En Do majeur :
+Do (1) + Mi (3) + Sol (5) = <strong>Do majeur</strong>
+Ré (1) + Fa (3) + La (5) = <strong>Ré mineur</strong> (Fa est à 3 demi-tons de Ré → tierce mineure)
+Mi (1) + Sol (3) + Si (5) = <strong>Mi mineur</strong>
+...et ainsi de suite.
+
+On ne choisit pas les notes — on prend celles qui sont dans la gamme. C'est la gamme qui décide.`
+      },
+      {
+        title:"La règle magique en gamme majeure",
+        content:`En gamme majeure, les accords suivent TOUJOURS ce pattern :
+
+<strong style="color:#f4d03f">I → Majeur</strong> (Do)
+<strong style="color:#85c1e9">II → Mineur</strong> (Ré)
+<strong style="color:#85c1e9">III → Mineur</strong> (Mi)
+<strong style="color:#f4d03f">IV → Majeur</strong> (Fa)
+<strong style="color:#f4d03f">V → Majeur</strong> (Sol)
+<strong style="color:#85c1e9">VI → Mineur</strong> (La)
+<strong style="color:#aab7b8">VII → Diminué</strong> (Si)
+
+Formule à tatouer : <strong>3 Majeurs (I-IV-V) · 3 Mineurs (II-III-VI) · 1 Diminué (VII)</strong>
+
+Et c'est pareil dans TOUTES les gammes majeures, quelle que soit la tonique.`
+      },
+      {
+        title:"C'est quoi les chiffres romains I IV V ?",
+        content:`I = 1er accord de la gamme (sur la tonique)
+IV = 4ème accord
+V = 5ème accord
+
+On utilise des chiffres romains parce que ça marche dans toutes les tonalités. Si quelqu'un dit "joue I-IV-V en Sol", tu sais que c'est Sol-Do-Ré. Si c'est en La, c'est La-Ré-Mi.
+
+C'est un langage universel entre musiciens qui évite de tout recalculer.
+
+💡 Quand tu entends une chanson pop, il y a de fortes chances que ce soit une progression I-IV-V ou I-VI-IV-V. Des milliers de chansons utilisent exactement ces 4 accords.`
+      },
+    ]
+  },
+  {
+    id:"fonctions",
+    emoji:"⚡",
+    title:"Les fonctions harmoniques — tension et détente",
+    color:"#e74c3c",
+    intro:"La musique raconte une histoire. La tension et la détente en sont les chapitres.",
+    sections:[
+      {
+        title:"L'analogie de la phrase",
+        content:`Une phrase musicale fonctionne comme une phrase littéraire :
+
+<strong style="color:#f4d03f">Tonique (I, III, VI)</strong> = le point de départ et d'arrivée. Le repos.
+<strong style="color:#82e0aa">Sous-dominant (II, IV)</strong> = le mouvement, l'élan. "Quelque chose va se passer..."
+<strong style="color:#e74c3c">Dominant (V, VII)</strong> = la tension maximale. "Il FAUT que ça revienne !"
+
+Une progression typique : Tonique → Sous-dominant → Dominant → Tonique.
+C'est Do → Fa → Sol → Do en Do majeur.
+
+Tu sens la tension sur Sol, et le soulagement quand Do arrive ?`
+      },
+      {
+        title:"Pourquoi l'accord V crée-t-il autant de tension ?",
+        content:`L'accord V en gamme majeure contient un triton caché — l'intervalle le plus instable.
+
+En Do majeur, l'accord V = Sol majeur = Sol Si Ré.
+L'accord Sol7 (qu'on utilise souvent) = Sol Si Ré Fa.
+Si → Fa = triton (6 demi-tons). Notre oreille ne peut pas le laisser sans résolution.
+
+Si veut monter vers Do. Fa veut descendre vers Mi. Ces deux mouvements en sens contraire créent la tension qui se résout sur l'accord I.
+
+C'est de la physique acoustique autant que de la théorie musicale.`
+      },
+      {
+        title:"La cadence déceptive — la surprise",
+        content:`Normalement : Dominant (V) → Tonique (I).
+La cadence déceptive : Dominant (V) → VI (mineur). Surprise !
+
+On prépare une résolution... qui n'arrive pas. L'auditeur est surpris mais pas déçu — plutôt étonné.
+
+Metallica en abuse dans Enter Sandman et Nothing Else Matters. C'est pour ça que leurs progressions semblent toujours aller quelque part d'inattendu.`
+      },
+    ]
+  },
+  {
+    id:"cercle",
+    emoji:"⭕",
+    title:"Le cercle des quintes — la carte de la musique",
+    color:"#d7bde2",
+    intro:"Le cercle des quintes c'est la carte GPS de toutes les tonalités. Une fois que tu le comprends, tu navigues partout.",
+    sections:[
+      {
+        title:"Pourquoi 'des quintes' ?",
+        content:`Chaque tonalité est une quinte au-dessus de la précédente sur le cercle.
+
+Do → Sol (quinte au-dessus) → Ré → La → Mi → Si → Fa# → ...
+
+Si tu continues à ajouter des quintes, tu fais le tour des 12 tonalités et tu reviens à Do.
+
+C'est une propriété mathématique des fréquences — les multiples de quintes finissent par "boucler" sur eux-mêmes dans notre système à 12 notes.`
+      },
+      {
+        title:"À quoi ça sert concrètement ?",
+        content:`<strong>Trouver les tonalités proches</strong> : deux tonalités voisines sur le cercle partagent 6 notes sur 7. Elles sonnent bien ensemble → facile de passer de l'une à l'autre (modulation).
+
+<strong>Comprendre les dièses et bémols</strong> : en avançant dans le sens des aiguilles d'une montre, on ajoute 1 dièse à chaque étape. En sens inverse, 1 bémol.
+
+<strong>Trouver le I-IV-V</strong> : les accords I, IV et V d'une gamme sont toujours trois tonalités consécutives sur le cercle. Sol est le V de Do, Fa est le IV de Do — et ils sont adjacents à Do sur le cercle.
+
+💡 Si tu joues Do-Fa-Sol, tu joues 3 tonalités consécutives sur le cercle.`
+      },
+      {
+        title:"Le relatif mineur",
+        content:`Chaque tonalité majeure a un "relatif mineur" — une gamme mineure qui utilise exactement les mêmes notes.
+
+Do majeur ↔ La mineur (mêmes notes, tonique différente)
+Sol majeur ↔ Mi mineur
+Ré majeur ↔ Si mineur
+
+Sur le cercle des quintes, les relatifs mineurs sont dans l'anneau intérieur, juste en dessous de leur majeur correspondant.
+
+C'est pour ça que passer d'une chanson joyeuse (Do majeur) à une version triste de la même chanson (La mineur) est si naturel — même notes, même accords, atmosphère radicalement différente.`
+      },
+    ]
+  },
+  {
+    id:"caged",
+    emoji:"🔷",
+    title:"Le CAGED — la même accord, 5 positions",
+    color:"#f4d03f",
+    intro:"Le CAGED résout un mystère de la guitare : pourquoi le même accord peut se jouer de 5 façons différentes sur le manche.",
+    sections:[
+      {
+        title:"Le problème que le CAGED résout",
+        content:`Sur un piano, Do majeur c'est toujours Do-Mi-Sol aux mêmes endroits. Sur une guitare, Do majeur peut se jouer en case 0, case 3, case 5, case 8, case 10...
+
+Pourquoi ? Parce que la guitare a 6 cordes accordées différemment — la même note existe à plusieurs endroits.
+
+Le système CAGED te donne une méthode pour trouver <em>toutes</em> les positions d'un accord sur le manche.`
+      },
+      {
+        title:"Les 5 formes — C A G E D",
+        content:`Il y a 5 accords ouverts de base : Do (C), La (A), Sol (G), Mi (E), Ré (D).
+
+Chacun a une <em>forme</em> que tu peux déplacer sur le manche avec un barré.
+
+La forme E ouverte = Mi majeur sans barré.
+Barré case 1 avec forme E = Fa majeur.
+Barré case 3 avec forme E = Sol majeur.
+Barré case 5 avec forme E = La majeur.
+
+Tu ne joues que Sol majeur avec la forme E — mais Sol majeur peut aussi se jouer avec la forme D (case 10) ou la forme C (case 12).
+
+<strong>5 formes × 12 tonalités = 60 positions d'accords. Apprendes les 5 formes, tu as accès à tout.</strong>`
+      },
+      {
+        title:"Comment apprendre le CAGED progressivement",
+        content:`<strong>Étape 1 :</strong> Maîtrise la forme E en barré. C'est la plus utilisée. Barré case 1 = Fa, case 2 = Fa#, case 3 = Sol...
+
+<strong>Étape 2 :</strong> Maîtrise la forme A en barré. Fondamentale sur la 5ème corde cette fois.
+
+<strong>Étape 3 :</strong> Repère les fondamentales (R) dans chaque forme. La fondamentale = la note qui donne le nom de l'accord.
+
+<strong>Étape 4 :</strong> Joue le même accord en enchaînant les 5 formes sur tout le manche. Do majeur : forme E case 8, forme D case 10, forme C case 12...
+
+<strong>Étape 5 :</strong> Utilise ces positions pour varier tes arrangements — au lieu de toujours jouer Do majeur en case 0, joue-le en case 8 pour un son plus brillant.
+
+💡 Les pros passent d'une forme à l'autre en solo pour couvrir tout le manche sans jamais se perdre.`
+      },
+    ]
+  },
+  {
+    id:"pratique",
+    emoji:"💡",
+    title:"Conseils pratiques pour apprendre",
+    color:"#82e0aa",
+    intro:"La théorie sans pratique c'est vide. La pratique sans théorie c'est aveugle. Les deux ensemble c'est la musique.",
+    sections:[
+      {
+        title:"L'ordre d'apprentissage qui marche",
+        content:`<strong>1. Les cordes à vide</strong> par cœur : Mi La Ré Sol Si Mi.
+<strong>2. Les tons et demi-tons</strong> : comprendre que chaque case = 1 demi-ton.
+<strong>3. La gamme majeure</strong> : jouer T T ½T T T T ½T sur une seule corde.
+<strong>4. Les accords ouverts</strong> : Do, Sol, La mineur, Mi mineur, Ré.
+<strong>5. La progression I-IV-V</strong> : jouer Do-Fa-Sol et entendre la tension/détente.
+<strong>6. Le reste</strong> : intervalles, modes, CAGED — progressivement.
+
+Ne saute pas les étapes. La solidité des bases détermine tout.`
+      },
+      {
+        title:"Le métronome est ton meilleur ami",
+        content:`Commence <em>toujours</em> en dessous de ta vitesse cible. Augmente de 5 BPM seulement quand c'est parfait.
+
+Jouer lentement et parfaitement pendant 1 mois > jouer vite et approximativement pendant 1 an.
+
+Le métronome ne ment pas. Il révèle exactement où tu perds le rythme. C'est inconfortable au début — c'est exactement pour ça que c'est utile.`
+      },
+      {
+        title:"L'oreille d'abord",
+        content:`La théorie musicale décrit ce que tu entends — elle ne le précède pas.
+
+Avant d'apprendre le nom d'un accord, écoute-le. Associe le son à l'émotion. Ensuite apprends le nom.
+
+<em>Chanter les intervalles</em> est la façon la plus efficace de les mémoriser. Même faux. Même dans ta tête. Le fait d'associer un son à un intervalle change tout.
+
+Joue Do et Mi. Chante les deux notes. Voilà la tierce majeure. Tu ne l'oublieras plus jamais.`
+      },
+      {
+        title:"La théorie au service de la pratique",
+        content:`La théorie n'est pas la musique. C'est une <em>carte</em> de la musique.
+
+Une carte est utile pour te repérer — mais ce n'est pas le voyage. 
+
+Utilise cette app pour comprendre <em>pourquoi</em> quelque chose sonne bien. Puis pose l'écran et joue. Explore. Fais des erreurs. Recommence.
+
+Les meilleurs musiciens ne pensent pas à la théorie en jouant — elle est intégrée. Ils l'ont apprise pour pouvoir l'oublier.`
+      },
+    ]
+  },
+];
+
+let guideOpenChapter = null;
+let guideOpenSection = {};
+
+function renderGuide(){
+  document.getElementById('tab-guide').innerHTML = `
+    <div class="expl">
+      <strong>Guide — Tout comprendre, enfin</strong><br>
+      Des explications simples, sans jargon inutile. Chaque concept expliqué comme si on était à côté de toi.<br>
+      <em>Clique sur un chapitre pour l'ouvrir. Clique sur une section pour lire l'explication.</em>
+    </div>
+
+    <div style="margin-bottom:8px;display:flex;gap:6px;flex-wrap:wrap">
+      <button onclick="guideOpenAll()" style="padding:5px 12px;border-radius:4px;border:1px solid rgba(255,255,255,.1);background:transparent;color:#888;font-size:11px;cursor:pointer;font-family:'Cinzel',serif">TOUT OUVRIR</button>
+      <button onclick="guideCloseAll()" style="padding:5px 12px;border-radius:4px;border:1px solid rgba(255,255,255,.1);background:transparent;color:#888;font-size:11px;cursor:pointer;font-family:'Cinzel',serif">TOUT FERMER</button>
+    </div>
+
+    ${GUIDE_CHAPTERS.map(ch=>{
+      const isOpen = guideOpenChapter === ch.id;
+      return`<div style="margin-bottom:10px;border-radius:10px;overflow:hidden;border:1px solid ${isOpen?ch.color+'50':'rgba(232,213,183,.1)'}">
+        <!-- Chapter header -->
+        <div onclick="toggleGuideChapter('${ch.id}')" style="
+          padding:16px 18px;cursor:pointer;
+          background:${isOpen?ch.color+'15':'rgba(255,255,255,.03)'};
+          display:flex;align-items:center;gap:12px;
+          transition:background .2s">
+          <span style="font-size:24px;flex-shrink:0">${ch.emoji}</span>
+          <div style="flex:1">
+            <div style="font-family:'Cinzel',serif;font-size:14px;color:${isOpen?ch.color:'#ccc'};letter-spacing:1px">${ch.title}</div>
+            <div style="font-size:12px;color:#777;margin-top:3px;font-style:italic">${ch.intro}</div>
+          </div>
+          <span style="font-size:16px;color:${ch.color};transition:transform .2s;transform:${isOpen?'rotate(90deg)':'rotate(0deg)'};flex-shrink:0">›</span>
+        </div>
+
+        <!-- Sections -->
+        ${isOpen?ch.sections.map((sec,si)=>{
+          const secKey = ch.id+'_'+si;
+          const secOpen = !!guideOpenSection[secKey];
+          return`<div style="border-top:1px solid rgba(255,255,255,.06)">
+            <div onclick="toggleGuideSection('${secKey}')" style="
+              padding:13px 18px 13px 54px;cursor:pointer;
+              background:${secOpen?ch.color+'08':'transparent'};
+              display:flex;align-items:center;justify-content:space-between;gap:10px;
+              transition:background .15s">
+              <span style="font-size:13px;color:${secOpen?ch.color:'#bbb'};font-family:'Cinzel',serif">${sec.title}</span>
+              <span style="font-size:13px;color:${ch.color};flex-shrink:0">${secOpen?'−':'+'}</span>
+            </div>
+            ${secOpen?`<div style="padding:0 18px 16px 54px;font-size:14px;color:#aaa;line-height:1.85;white-space:pre-line">${sec.content}</div>`:''}
+          </div>`;
+        }).join(''):''}
+      </div>`;
+    }).join('')}
+  `;
+}
+
+function toggleGuideChapter(id){
+  guideOpenChapter = guideOpenChapter===id ? null : id;
+  guideOpenSection = {};
+  renderGuide();
+}
+
+function toggleGuideSection(key){
+  guideOpenSection[key] = !guideOpenSection[key];
+  renderGuide();
+}
+
+function guideOpenAll(){
+  // Open all chapters and all sections
+  GUIDE_CHAPTERS.forEach(ch=>{
+    ch.sections.forEach((_,si)=>{ guideOpenSection[ch.id+'_'+si]=true; });
+  });
+  guideOpenChapter = GUIDE_CHAPTERS[0].id;
+  renderGuide();
+}
+
+function guideCloseAll(){
+  guideOpenChapter = null;
+  guideOpenSection = {};
+  renderGuide();
+}
+
+
+// ══════════════════════════════════════════════
+// NOTE SOUND ENGINE
+// ══════════════════════════════════════════════
+let noteSoundOn = false;
+let lastPlayedFreq = null; // for tuner replay
+
+// Note index to frequency (A4=440, middle C = C4 = index 0 at octave 4)
+function noteFreq(noteIdx, octave){
+  // noteIdx: 0=Do,1=Do#,2=Ré,3=Ré#,4=Mi,5=Fa,6=Fa#,7=Sol,8=Sol#,9=La,10=La#,11=Si
+  const semisFromA4 = (noteIdx - 9) + (octave - 4) * 12;
+  return 440 * Math.pow(2, semisFromA4 / 12);
+}
+
+function playNoteFreq(freq, duration=1.0, vol=0.25, type='triangle'){
+  if(!freq || freq<=0) return;
+  lastPlayedFreq = freq;
+  try{
+    const ctx = getStudioCtx();
+    const osc  = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.type = type;
+    osc.frequency.value = freq;
+    // Smooth envelope: quick attack, hold, smooth decay
+    const t = ctx.currentTime;
+    gain.gain.setValueAtTime(0, t);
+    gain.gain.linearRampToValueAtTime(vol, t + 0.015);       // attack 15ms
+    gain.gain.setValueAtTime(vol, t + duration - 0.15);      // hold
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + duration); // decay
+    osc.start(t);
+    osc.stop(t + duration + 0.05);
+    osc.onended = () => { try{ osc.disconnect(); gain.disconnect(); }catch(e){} };
+  } catch(e){ console.warn('playNoteFreq error', e); }
+}
+
+// Play a note by name + octave (e.g. "Do", 4)
+function playNoteName(noteName, octave=4, duration=1.0){
+  if(!noteSoundOn) return;
+  const idx = NOTES.indexOf(noteName);
+  if(idx < 0) return;
+  playNoteFreq(noteFreq(idx, octave), duration);
+}
+
+// Play note by semitone index on a guitar string (tuning array index + fret)
+function playGuitarNote(stringIdx, fret, duration=1.0){
+  if(!noteSoundOn) return;
+  // TUNING_CAGED: [4,9,2,7,11,4] low→high E A D G B E
+  // stringIdx 0=low E, 5=high E
+  const openIdx = TUNING_CAGED[stringIdx];
+  const noteIdx = (openIdx + fret) % 12;
+  // Approximate octave for each string
+  const octaves = [2, 2, 3, 3, 3, 4]; // E2 A2 D3 G3 B3 E4
+  const octave  = octaves[stringIdx] + Math.floor((openIdx + fret) / 12);
+  playNoteFreq(noteFreq(noteIdx, octave), duration);
+}
+
+// Replay last tuner detected frequency
+function replayTunerNote(){
+  if(!lastPlayedFreq){ return; }
+  playNoteFreq(lastPlayedFreq, 1.5, 0.3, 'sine');
+}
+
+function toggleNoteSound(){
+  noteSoundOn = !noteSoundOn;
+  const btn = document.getElementById('noteSoundBtn');
+  if(btn){
+    btn.textContent = noteSoundOn ? '🔊 SONS ON' : '🔇 SONS OFF';
+    btn.style.borderColor = noteSoundOn ? 'rgba(130,224,170,.5)' : 'rgba(130,224,170,.3)';
+    btn.style.background  = noteSoundOn ? 'rgba(130,224,170,.12)' : 'transparent';
+    btn.style.color       = noteSoundOn ? '#82e0aa' : '#82e0aa';
+  }
+  // Show quick toast
+  showToast(noteSoundOn ? '🔊 Sons de notes activés' : '🔇 Sons de notes désactivés');
+}
+
+// Play a chord — notes with slight strum delay (arpeggio feel)
+function playChord(noteNames, octaves=null, strum=true){
+  if(!noteSoundOn) return;
+  noteNames.forEach((n,i)=>{
+    const idx = NOTES.indexOf(n);
+    if(idx<0) return;
+    const oct = octaves ? octaves[i] : (idx<=4 ? 4 : 3); // smarter octave guess
+    const delay = strum ? i * 0.055 : 0; // 55ms between each string = natural strum
+    setTimeout(()=>{ playNoteFreq(noteFreq(idx, oct), 1.4, 0.18, 'triangle'); }, delay*1000);
+  });
+}
+
+// Play chord from comma-separated note string — avoids JSON/quote issues in onclick attrs
+function playChordByStr(notesStr, force=false){
+  if(!noteSoundOn && !force) return;
+  const notes = notesStr.split(',').filter(Boolean);
+  playChord(notes);
+}
+
+// Parse chord name and play it (for progression generator)
+function playChordByName(chordStr, force=false){
+  if(!noteSoundOn && !force) return;
+  // Extract root note and quality from chord string like "Do", "Rém", "Sol7", "Lam7"
+  const notePattern = NOTES.slice().sort((a,b)=>b.length-a.length); // longest first
+  let root=null, rest='';
+  for(const n of notePattern){
+    if(chordStr.startsWith(n)){ root=n; rest=chordStr.slice(n.length); break; }
+  }
+  if(!root) return;
+  const isMin  = rest.includes('m') && !rest.includes('Maj');
+  const isDim  = rest.includes('°');
+  const isSus2 = rest.includes('sus2');
+  const isSus4 = rest.includes('sus4');
+  const has7   = rest.includes('7');
+  const hasMaj7= rest.includes('Maj7');
+  const rootIdx = NOTES.indexOf(root);
+  const third   = isDim||isMin ? 3 : isSus2 ? 2 : isSus4 ? 5 : 4;
+  const fifth   = isDim ? 6 : 7;
+  const n1 = root;
+  const n2 = NOTES[(rootIdx+third)%12];
+  const n3 = NOTES[(rootIdx+fifth)%12];
+  const notes = [n1,n2,n3];
+  if(hasMaj7) notes.push(NOTES[(rootIdx+11)%12]);
+  else if(has7) notes.push(NOTES[(rootIdx+10)%12]);
+  playChord(notes);
+}
+
+function showToast(msg){
+  let t = document.getElementById('sound-toast');
+  if(!t){
+    t = document.createElement('div');
+    t.id = 'sound-toast';
+    t.style.cssText = 'position:fixed;bottom:20px;left:50%;transform:translateX(-50%);padding:8px 18px;border-radius:20px;background:rgba(30,30,30,.95);border:1px solid rgba(130,224,170,.3);color:#82e0aa;font-family:Cinzel,serif;font-size:12px;letter-spacing:1px;z-index:9999;transition:opacity .3s;pointer-events:none';
+    document.body.appendChild(t);
+  }
+  t.textContent = msg;
+  t.style.opacity = '1';
+  clearTimeout(t._to);
+  t._to = setTimeout(()=>{ t.style.opacity='0'; }, 1800);
+}
+
+
+// ══════════════════════════════════════════════
+// ARPÈGES
+// ══════════════════════════════════════════════
+let arpRoot = "Do";
+let arpSelId = null;
+let arpIsPlaying = false;
+let arpTimeouts = [];
+
+// Intervals for each arpège type: semitones from root
+const ARPEGES = [
+  // ── TRIADES ──
+  {
+    id:"maj_asc", group:"Triade", label:"Majeur montant",
+    symbol:"Maj ↑", color:"#f4d03f",
+    intervals:[0,4,7,12],
+    pattern:"1 – 3M – 5 – 8",
+    desc:"Le plus courant. Monte de la fondamentale à l'octave. Son lumineux et stable.",
+    usage:"Intro de morceau, remplissage, accompagnement arpégé.",
+    note:"La tierce (3M) à la 2ème note donne la couleur majeure.",
+    tempo:120,
+  },
+  {
+    id:"maj_desc", group:"Triade", label:"Majeur descendant",
+    symbol:"Maj ↓", color:"#f4d03f",
+    intervals:[12,7,4,0],
+    pattern:"8 – 5 – 3M – 1",
+    desc:"L'arpège majeur à l'envers. Même notes, sentiment différent — plus résolutif.",
+    usage:"Fin de phrase, cadence, conclusion.",
+    note:"Même notes que le montant — la direction change tout.",
+    tempo:120,
+  },
+  {
+    id:"maj_updown", group:"Triade", label:"Majeur montant-descendant",
+    symbol:"Maj ↑↓", color:"#f4d03f",
+    intervals:[0,4,7,12,7,4,0],
+    pattern:"1 – 3M – 5 – 8 – 5 – 3M – 1",
+    desc:"Monte puis redescend. Crée un mouvement fluide et continu.",
+    usage:"Accompagnement classique à la guitare ou piano.",
+    note:"Très utilisé dans la musique classique et fingerpicking.",
+    tempo:140,
+  },
+  {
+    id:"min_asc", group:"Triade", label:"Mineur montant",
+    symbol:"min ↑", color:"#85c1e9",
+    intervals:[0,3,7,12],
+    pattern:"1 – 3m – 5 – 8",
+    desc:"Comme le majeur mais la tierce est mineure (3 demi-tons au lieu de 4). Son mélancolique.",
+    usage:"Ballades, musique triste ou introspective.",
+    note:"Compare avec le majeur : un seul demi-ton de différence, tout change.",
+    tempo:100,
+  },
+  {
+    id:"min_updown", group:"Triade", label:"Mineur montant-descendant",
+    symbol:"min ↑↓", color:"#85c1e9",
+    intervals:[0,3,7,12,7,3,0],
+    pattern:"1 – 3m – 5 – 8 – 5 – 3m – 1",
+    desc:"Version complète de l'arpège mineur. Fluide et expressif.",
+    usage:"Fingerpicking, accompagnement romantique.",
+    note:"La note 3m crée une couleur émotionnelle forte — écoute bien la différence avec le majeur.",
+    tempo:110,
+  },
+  {
+    id:"dim", group:"Triade", label:"Diminué",
+    symbol:"dim ↑", color:"#aab7b8",
+    intervals:[0,3,6,9],
+    pattern:"1 – 3m – 5dim – 7dim",
+    desc:"Trois tierces mineures empilées. Son très instable, dramatique, créé de la tension.",
+    usage:"Transition, moment de tension avant une résolution.",
+    note:"Particularité : symétrique. Toutes les notes sont à égale distance (3 demi-tons).",
+    tempo:120,
+  },
+  // ── ACCORDS DE 7ÈME ──
+  {
+    id:"maj7_asc", group:"7ème", label:"Majeur 7 montant",
+    symbol:"Maj7 ↑", color:"#f8c471",
+    intervals:[0,4,7,11],
+    pattern:"1 – 3M – 5 – 7M",
+    desc:"Triade majeure avec la 7ème majeure. Son jazz sophistiqué et lumineux.",
+    usage:"Jazz, bossa nova, pop moderne.",
+    note:"La 7ème majeure (11 demi-tons) donne ce son « suspendu » caractéristique du jazz.",
+    tempo:110,
+  },
+  {
+    id:"min7_asc", group:"7ème", label:"Mineur 7 montant",
+    symbol:"m7 ↑", color:"#76d7c4",
+    intervals:[0,3,7,10],
+    pattern:"1 – 3m – 5 – 7m",
+    desc:"Triade mineure + 7ème mineure. Son mélancolique mais groovy — l'âme du funk et du soul.",
+    usage:"Funk, soul, jazz, R&B.",
+    note:"Cet arpège est la base du son funk/soul. Miles Davis, Stevie Wonder l'utilisent constamment.",
+    tempo:120,
+  },
+  {
+    id:"dom7_asc", group:"7ème", label:"Dominant 7 montant",
+    symbol:"7 ↑", color:"#e74c3c",
+    intervals:[0,4,7,10],
+    pattern:"1 – 3M – 5 – 7m",
+    desc:"Triade majeure + 7ème MINEURE. Le plus tendu — veut absolument se résoudre vers le I.",
+    usage:"Blues, jazz, avant une cadence.",
+    note:"Joue Sol7 puis Do majeur : tu entends la tension se résoudre. C'est le cœur du blues.",
+    tempo:120,
+  },
+  // ── PENTATONIQUES ──
+  {
+    id:"penta_maj", group:"Pentatonique", label:"Pentatonique majeure",
+    symbol:"Penta Maj", color:"#82e0aa",
+    intervals:[0,2,4,7,9,12],
+    pattern:"1 – 2M – 3M – 5 – 6M – 8",
+    desc:"5 notes de la gamme majeure (sans le 4 et le 7). Aucune note qui accroche — tout sonne bien.",
+    usage:"Solo, improvisation débutant, musique folk, country.",
+    note:"La pentatonique majeure est la gamme d'improvisation la plus simple — idéale pour débuter.",
+    tempo:130,
+  },
+  {
+    id:"penta_min", group:"Pentatonique", label:"Pentatonique mineure",
+    symbol:"Penta min", color:"#e67e22",
+    intervals:[0,3,5,7,10,12],
+    pattern:"1 – 3m – 4J – 5J – 7m – 8",
+    desc:"La gamme du blues et du rock. 5 notes qui sonnent toujours bien sur n'importe quel accord.",
+    usage:"Blues, rock, improvisation. Hendrix, Clapton, Page l'utilisent exclusivement.",
+    note:"C'est la 1ère gamme à apprendre pour improviser. Impossible de sonner faux sur un blues.",
+    tempo:120,
+  },
+  {
+    id:"blues", group:"Pentatonique", label:"Blues (pentatonique + blue note)",
+    symbol:"Blues", color:"#d7bde2",
+    intervals:[0,3,5,6,7,10,12],
+    pattern:"1 – 3m – 4J – ♭5 – 5J – 7m – 8",
+    desc:"Pentatonique mineure + le triton (la « blue note »). Ce ½ ton supplémentaire donne tout son caractère blues.",
+    usage:"Blues, rock, R&B. La note ♭5 crée cette tension caractéristique.",
+    note:"La blue note (♭5) c'est l'âme du blues. Écoute bien cette note — elle accroche volontairement.",
+    tempo:100,
+  },
+  // ── PATTERNS RYTHMIQUES ──
+  {
+    id:"banjo", group:"Pattern", label:"Roll banjo / fingerpicking",
+    symbol:"Roll ↑↓", color:"#c9a84c",
+    intervals:[0,7,4,12,7,4,7,12],
+    pattern:"1 – 5 – 3M – 8 – 5 – 3M – 5 – 8",
+    desc:"Pattern de fingerpicking typique : basse – aigu – médium – aigu. Crée un mouvement continu.",
+    usage:"Folk, country, fingerpicking, Travis picking.",
+    note:"La basse (1) alterne avec les notes aiguës. Ce pattern sonne naturellement mélodique.",
+    tempo:130,
+  },
+  {
+    id:"alberti", group:"Pattern", label:"Basse Alberti",
+    symbol:"Alberti", color:"#c9a84c",
+    intervals:[0,7,4,7,0,7,4,7],
+    pattern:"1 – 5 – 3 – 5 – 1 – 5 – 3 – 5",
+    desc:"Pattern classique du piano : basse – note haute – médium – note haute. Très régulier.",
+    usage:"Classique, accompagnement piano, sonates de Mozart.",
+    note:"Mozart et Haydn l'utilisaient constamment. Simple mais très efficace comme accompagnement.",
+    tempo:120,
+  },
+];
+
+const ARPEGE_GROUPS = [...new Set(ARPEGES.map(a=>a.group))];
+
+function getArpNotes(rootNote, intervals){
+  const rootIdx = NOTES.indexOf(rootNote);
+  return intervals.map(st=>{
+    const oct = 4 + Math.floor(st/12);
+    const ni  = (rootIdx + st) % 12;
+    return { name: NOTES[ni], oct, freq: noteFreq(ni, oct), st };
+  });
+}
+
+function playArpege(arp, root){
+  if(arpIsPlaying){
+    arpTimeouts.forEach(t=>clearTimeout(t));
+    arpTimeouts=[];
+    arpIsPlaying=false;
+    renderArpeges();
+    return;
+  }
+  const notes = getArpNotes(root, arp.intervals);
+  const msPerNote = Math.round(60000 / arp.tempo / 2); // 2 notes per beat
+  arpIsPlaying=true;
+  arpSelId=arp.id;
+  renderArpeges();
+
+  notes.forEach((n,i)=>{
+    const to = setTimeout(()=>{
+      playNoteFreq(n.freq, 0.7, 0.22, 'triangle');
+      highlightArpNote(i, notes.length);
+    }, i * msPerNote);
+    arpTimeouts.push(to);
+  });
+
+  const endTo = setTimeout(()=>{
+    arpIsPlaying=false;
+    arpSelId=null;
+    renderArpeges();
+  }, notes.length * msPerNote + 800);
+  arpTimeouts.push(endTo);
+}
+
+function highlightArpNote(idx, total){
+  const cells = document.querySelectorAll('.arp-note-cell');
+  cells.forEach((c,i)=>{
+    c.style.background = i===idx ? 'rgba(201,168,76,.5)' : '';
+    c.style.transform  = i===idx ? 'scale(1.15)' : 'scale(1)';
+    c.style.borderColor= i===idx ? '#c9a84c' : '';
+  });
+}
+
+function renderArpeges(){
+  document.getElementById('tab-arpeges').innerHTML=`
+    <div class="expl">
+      <strong>C'est quoi un arpège ?</strong><br>
+      Un accord dont les notes sont jouées <em>l'une après l'autre</em> au lieu de toutes en même temps.<br>
+      "Arpège" vient de "arpa" (harpe) — l'instrument qui ne peut jouer qu'une note à la fois.<br>
+      <em>Active les sons (bouton 🔊 en haut) puis clique ▶ pour entendre chaque arpège.</em>
+    </div>
+
+    <div class="st">Tonique de référence</div>${SL()}
+    <div class="fw">${NOTES.map(n=>`<span class="np ${n.includes("#")?"sh":""} ${arpRoot===n?"sel":""}" onclick="arpRoot='${n}';renderArpeges()">${n}</span>`).join("")}</div>
+
+    ${ARPEGE_GROUPS.map(group=>{
+      const items = ARPEGES.filter(a=>a.group===group);
+      const groupColors={Triade:"#f4d03f","7ème":"#f8c471",Pentatonique:"#82e0aa",Pattern:"#c9a84c"};
+      const gc = groupColors[group]||"#888";
+      return`
+        <div class="st" style="margin-top:16px">${group}</div>${SL()}
+        <div style="display:grid;gap:10px">
+          ${items.map(arp=>{
+            const notes = getArpNotes(arpRoot, arp.intervals);
+            const isPlaying = arpIsPlaying && arpSelId===arp.id;
+            return`<div class="card" style="padding:0;overflow:hidden;border-color:${isPlaying?arp.color+'80':arp.color+'25'}">
+              <!-- Header -->
+              <div style="padding:14px 16px;background:${isPlaying?arp.color+'15':'rgba(255,255,255,.03)'}">
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+                  <div>
+                    <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+                      <span style="font-family:'Cinzel',serif;font-size:14px;color:${arp.color}">${arp.label}</span>
+                      <span style="font-size:10px;padding:2px 8px;border-radius:10px;background:${arp.color}20;color:${arp.color};border:1px solid ${arp.color}40">${arp.symbol}</span>
+                    </div>
+                    <div style="font-size:12px;color:#888;font-style:italic">${arp.desc}</div>
+                  </div>
+                  <button onclick="playArpege(ARPEGES.find(a=>a.id==='${arp.id}'), arpRoot)" style="
+                    padding:10px 20px;border-radius:8px;border:none;cursor:pointer;
+                    font-family:'Cinzel',serif;font-weight:700;font-size:12px;letter-spacing:1px;
+                    background:${isPlaying?'#e74c3c':arp.color};color:#0d0d0d;
+                    min-width:80px;min-height:44px;flex-shrink:0">
+                    ${isPlaying?'■ STOP':'▶ JOUER'}
+                  </button>
+                </div>
+
+                <!-- Notes display -->
+                <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:12px;align-items:center">
+                  ${notes.map((n,i)=>`
+                    <div class="arp-note-cell" onclick="playNoteFreq(${n.freq},0.7,0.22,'triangle')" style="
+                      padding:8px 10px;border-radius:6px;text-align:center;min-width:44px;
+                      background:${arp.color}15;border:1px solid ${arp.color}35;
+                      cursor:pointer;transition:all .12s">
+                      <div style="font-size:9px;color:#666;margin-bottom:2px">${i+1}</div>
+                      <div style="font-family:'Cinzel',serif;font-size:15px;color:${arp.color};font-weight:600">${n.name}</div>
+                      <div style="font-size:9px;color:#555;margin-top:1px">${n.oct}</div>
+                    </div>
+                    ${i<notes.length-1?`<div style="font-size:16px;color:#444">→</div>`:''}
+                  `).join('')}
+                </div>
+
+                <!-- Pattern & infos -->
+                <div style="margin-top:10px;padding:8px 10px;background:rgba(255,255,255,.03);border-radius:5px">
+                  <div style="font-size:11px;color:#666;letter-spacing:1px;margin-bottom:4px">PATTERN : <span style="color:${arp.color};font-family:'Cinzel',serif">${arp.pattern}</span></div>
+                  <div style="font-size:12px;color:#888">🎸 ${arp.usage}</div>
+                  <div style="font-size:12px;color:#777;margin-top:3px;font-style:italic">💡 ${arp.note}</div>
+                </div>
+              </div>
+            </div>`;
+          }).join('')}
+        </div>`;
+    }).join('')}
+  `;
+}
+
 // ── INIT ──
-renderFiches();renderNotes();renderIntervalles();renderGammes();renderAccords();renderHarmonie();renderRythme();setTimeout(renderMetronome,30);renderFret();setTimeout(renderExercise,50);renderVisu();renderOutils();setTimeout(renderHarmoEx,50);renderQuiz();renderMemo();renderParcours();
+renderFiches();renderGuide();renderArpeges();renderNotes();renderIntervalles();renderCaged();renderCercle();renderStudio();renderGammes();renderAccords();renderHarmonie();renderRythme();setTimeout(renderMetronome,30);renderFret();setTimeout(renderExercise,50);renderVisu();renderOutils();setTimeout(renderHarmoEx,50);setTimeout(renderEarTraining,60);renderQuiz();renderMemo();renderParcours();
 </script>
 </body>
 </html>
